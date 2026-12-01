@@ -36,8 +36,8 @@ class Process extends Mediatag
     use Translate;
 
     public $dbConn;
-
-    protected $useFuncs     = ['addMeta'];
+   protected $useFuncs     = ['addMeta', 'setupMap'];
+    //  protected $useFuncs     = ['addMeta'];
 
     public $db_array        = [];
 

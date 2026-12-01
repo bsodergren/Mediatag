@@ -78,8 +78,8 @@ class Reader extends TagReader
         $this->getnetwork();
 
         $networkName     = $this->getStudioClass($this->network);
-
         $studioClass     = $classPath . $this->video_library . $networkName . $studioName;
+
         // if (Option::isTrue('addNetwork')) {
         //     $networkName      = Option::getValue('addNetwork', 1);
         //     $networkClassName = $this->getStudioClass($networkName);
@@ -222,8 +222,12 @@ class Reader extends TagReader
         if ($this->network === null) {
             $this->network = $this->getFileTag('Network');
         }
+
+
         if ($this->network === null) {
             $tags = $this->getJsonValues('network');
+
+
             if ($tags !== null) {
                 if(array_key_exists('network', $tags)){
                     $this->network = $tags['network'];

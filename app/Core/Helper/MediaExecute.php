@@ -79,7 +79,6 @@ trait MediaExecute
     public function setupMap()
     {
         Mediatag::notice('setupMap', __FILE__);
-
         if (! defined('ARTIST_MAP')) {
             $this->mapArtist('ARTIST_MAP', Storage::$DB->getArtistMap());
         }
@@ -87,6 +86,7 @@ trait MediaExecute
         if (! defined('IGNORE_NAME_MAP')) {
             $this->mapArtist('IGNORE_NAME_MAP', Storage::$DB->getIgnoredArists());
         }
+
     }
 
     public function getTitleMap($constant, $file)

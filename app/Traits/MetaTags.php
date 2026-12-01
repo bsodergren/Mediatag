@@ -7,6 +7,7 @@
 namespace Mediatag\Traits;
 
 use Mediatag\Core\Mediatag;
+use  Mediatag\Modules\Metatags\Artist;
 use Mediatag\Modules\Database\Storage;
 use Mediatag\Modules\Metatags\Genre;
 use Mediatag\Modules\Metatags\Keyword;
@@ -78,8 +79,8 @@ trait MetaTags
     public function cleanArtist($text)
     {
         // utminfo(func_get_args());
-
-        return $text;
+ return Artist::clean($text);
+//        return $text;
     }
 
     public function cleanKeyword($text)

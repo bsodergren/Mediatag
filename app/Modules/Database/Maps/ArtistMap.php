@@ -54,7 +54,6 @@ trait ArtistMap
         foreach ($res as $k => $val) {
             $namesArray[] = $val['name'];
         }
-
         return $namesArray;
     }
 }
