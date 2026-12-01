@@ -40,13 +40,13 @@ class VideoTags extends VideoInfo
 
         $tagList               = $meta->getTagArray();
         // utmdump($tagList);
-        if (array_key_exists('title', $tagList)) {
+        if (\array_key_exists('title', $tagList)) {
             // utmdump($tagList['title']);
             $tagList['title'] = Strings::clean($tagList['title']);
             // utmdump($tagList['title']);
         }
 
-        if (array_key_exists('studio', $tagList)) {
+        if (\array_key_exists('studio', $tagList)) {
             if (str_contains($tagList['studio'], '/')) {
                 $studioArr         = explode('/', $tagList['studio']);
                 $tagList['studio'] = $studioArr[0];
@@ -57,6 +57,9 @@ class VideoTags extends VideoInfo
         $tagList['subLibrary'] = StorageDB::getSubLibrary($vdata['video_path']);
 
         $this->tagList         = $tagList;
+        // utmdump(['tagList' => $this->tagList, 'video_key' => $video_key, 'video_file' => $video_file]);
+
+        $tagList['video_id'] = $this->getvideoId($video_key);
 
         return $tagList;
     }

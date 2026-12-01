@@ -429,8 +429,8 @@ class StorageDB extends Storage
             }
 
             $data_array = $this->createDbEntry($video_file, $key);
-
             $video_id   = $this->insert($data_array);
+
             if ($video_id !== null) {
                 $query  = 'insert into ' . __MYSQL_VIDEO_SEQUENCE__ . ' (seq_id,video_id,video_key,Library) values ';
                 $query .= " (nextseq('" . __LIBRARY__ . "')," . $video_id . ",'" . $key . "','" . __LIBRARY__ . "')";
@@ -441,6 +441,7 @@ class StorageDB extends Storage
                 $action = '<error>Duplicate</error> ';
             }
         }
+
         Mediatag::$Display->BlockInfo['Video'] = $action . basename($video_file) . ' ';
         if ($video_id !== null) {
             // $this->vtags = new VideoTags();

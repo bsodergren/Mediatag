@@ -43,7 +43,7 @@ class VideoFileInfo extends VideoInfo
     {
         // utminfo(func_get_args());
 
-        $array = self::getVidInfo($file);
+        $array = self::getVidInfo($file,$key);
         unset($array['frame_count']);
 
         return $array;
@@ -105,7 +105,7 @@ class VideoFileInfo extends VideoInfo
         }
     }
 
-    public static function getVidInfo($file)
+    public static function getVidInfo($file, $key)
     {
         // $cacheKey  = md5($file.'_vinfo_cache');
         // $videoInfo = MediaCache::get($cacheKey);
@@ -155,7 +155,7 @@ class VideoFileInfo extends VideoInfo
             $videoInfo['height']      = (string) $video->get('height')->getAbsoluteValue();
             $videoInfo['duration']    = $video->get('duration')->getMilliseconds();
         }
-
+ $videoInfo['video_id'] = self::GetVideoIdByKey($key);
         // MediaCache::put($cacheKey, $videoInfo);
         // }
         return $videoInfo;

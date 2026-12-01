@@ -14,6 +14,7 @@ use Mediatag\Modules\VideoInfo\helpers\VideoQuery;
 use Mediatag\Modules\VideoInfo\helpers\VideoStrings;
 use Mediatag\Modules\VideoInfo\VideoInfo;
 use UTM\Utilities\DynamicProperty;
+use UTM\Utm;
 
 use function array_key_exists;
 use function count;
@@ -42,12 +43,14 @@ trait VideoGetters
         $exists           = Storage::$DB->videoExists($key, null, $this->VideoFileTable);
         if ($exists === null) {
             $data_array = Storage::$DB->createDbEntry($file, $key);
-            Storage::$DB->insert($data_array);
+          $video_id =  Storage::$DB->insert($data_array);
+        } else {
+            $video_id = $exists['id'];
         }
 
         $this->VideoInfo  = $this->getVideoDetails();
 
-
+        // Utmdd(['VideoInfo' => $this->VideoInfo]);
         return $this->saveVideoDetails();
     }
 

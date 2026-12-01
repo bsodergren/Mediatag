@@ -138,7 +138,7 @@ trait ClassMethods
                         return false;
                     }
                     $parts         = explode('=', $value);
-                    utmdump($parts);
+//                     utmdump($parts);
                     $name          = $parts[0];
                     $v             = $parts[1];
                     $this->{$name} = $v;

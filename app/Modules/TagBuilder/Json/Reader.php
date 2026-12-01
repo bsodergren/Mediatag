@@ -159,7 +159,6 @@ class Reader extends TagReader
             $string                    = $this->matchArtist($string);
             $this->tag_array['artist'] = $string;
         }
-utmdump($this->tag_array);
         return null;
     }
 
@@ -208,6 +207,8 @@ utmdump($this->tag_array);
         switch ($tag) {
             case 'genre':
                 $this->getJsonValue($tag, ['tags', 'categories']);
+
+//                 utmdump( $this->tag_array['genre']);
                 break;
             case 'title':
                 $this->getJsonValue($tag, ['title']);

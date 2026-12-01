@@ -52,7 +52,7 @@ trait VideoSetters
             }
         }
 
-
+// \Utmdd(['VideoInfo' => $this->VideoInfo, 'video_key' => $this->video_key, 'VideoDataTable' => $this->VideoDataTable]);
         if (Storage::$DB->insert($this->VideoInfo, $this->VideoDataTable)) {
             // $this->returnText = '<comment>Updated</comment> ';//.$this->videoData;
             // utmdd(["ffdssd",$this->getVideoText(),$this->returnText]);
@@ -103,7 +103,6 @@ trait VideoSetters
     public function saveVideoDetails()
     {
         // utminfo(func_get_args());
-
         return $this->save();
     }
 }
