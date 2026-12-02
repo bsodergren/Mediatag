@@ -115,11 +115,17 @@ trait Helper
             $tagObj->loadVideo($videoInfo);
 
             $tagBuilder = new TagBuilder($key, $tagObj);
-
             $videoArray = $tagBuilder->getTags($videoInfo);
             $message    = str_replace(__CURRENT_DIRECTORY__, '.', $videoInfo['video_path']) . '/' . $videoInfo['video_name'];
+            // utmdump('videoArray', $videoArray);
             if (count($videoArray['updateTags']) > 0) {
+            //  $cacheKey = $videoArray['video_key'] ?? $videoArray['video_name'];
 
+
+            // $value = Mediatag::$tagCache->get( $cacheKey, function () use ($videoArray) {
+            //     utmdump(['Cache miss for key: ' . $cacheKey . ' - caching videoArray ', $videoArray]);
+            //     return $videoArray;
+            // });
                 $this->ChangesArray[] = $videoArray;
                 // $this->LogDifferences($videoArray);
                 $message              = Mediatag::$Display->truncate($message, __CONSOLE_WIDTH__ - 35);

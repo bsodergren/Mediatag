@@ -20,6 +20,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use UTM\Utilities\Option;
+use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 
 use function array_key_exists;
 use function count;
@@ -83,6 +84,7 @@ class Mediatag extends Command
     public static $tmpText;
 
     public static $ProcessHelper;
+    public static $tagCache;
 
     public function __construct(?InputInterface $input = null, ?OutputInterface $output = null, $args = null)
     {
@@ -142,6 +144,14 @@ class Mediatag extends Command
         // utmdump($this->getName(),\get_class_vars($this::class)) ;
         // $this->command = $this->getDefaultName();
         // $this->command = self::getDefaultName();
+
+// self::$tagCache = new FilesystemAdapter(
+//     $namespace = 'metaTags',
+//     $defaultLifetime = 300,
+//     $directory = __APP_CACHE_DIR__,
+// );
+
+
 
         MediaCache::init(self::$input, self::$output);
         Option::init(self::$input, $options);
@@ -298,6 +308,8 @@ class Mediatag extends Command
     public function getCommandArgs($commandName)
     {
         $showCmd = Option::getValue($commandName, 1);
+
+
         if (array_key_exists($showCmd, $this->cmdOptions)) {
             $method = $this->cmdOptions[$showCmd]['cmd'];
             $this->$method();
