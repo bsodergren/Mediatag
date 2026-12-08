@@ -39,7 +39,7 @@ class Process extends Mediatag
 
     public $file_array      = [];
 
-    public $Search_Array    = null;
+    public $Search_Array;
 
     public $read;
 
@@ -77,7 +77,7 @@ class Process extends Mediatag
         parent::boot($input, $output);
         $this->dbConn = new Storage();
         //
-        //parent::$SearchArray;
+        // parent::$SearchArray;
     }
 
     public $VideoList       = [];

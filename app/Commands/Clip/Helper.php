@@ -88,9 +88,11 @@ trait Helper
 
     public function getClipDirectory($filename, $level = 1)
     {
-        $outputFile = str_replace('/XXX', '/XXX/Clips', $filename);
+        $outputFile = str_replace(__LIBRARY__ . '/', '', $filename);
+        $outputFile = str_replace('/XXX', '/XXX/Clips', $outputFile);
+        // Mediatag::$output->writeLn(dirname($outputFile));
 
-        // Filesystem::createDir(dirname($outputFile));
+        Filesystem::createDir(\dirname($outputFile));
         if ($level == 0) {
             return $outputFile;
         }

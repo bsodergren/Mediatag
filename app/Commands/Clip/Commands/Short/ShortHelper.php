@@ -20,6 +20,7 @@ use Mediatag\Modules\VideoInfo\VideoInfo;
 use Mediatag\Traits\MediaFFmpeg;
 use Mhor\MediaInfo\MediaInfo;
 use UTM\Utilities\Option;
+use Nette\Utils\FileSystem as nFileSystem;
 
 use function array_key_exists;
 use function count;
@@ -52,10 +53,12 @@ trait ShortHelper
         $this->OutputFilename   =   Option::getValue('output', true);
         $this->InputFile        =   Option::getValue('filelist', true);
 
-        $outputPath = \dirname($this->InputFile);
+        $outputPath = $this->getClipDirectory($this->InputFile, 1);
+        // $outputPath = $outputPath . \DIRECTORY_SEPARATOR . 'Clips';
+        //  nFileSystem::createDir($outputPath, 0755);
+        $this->OutputFilename = str_replace(' ', '_', $this->OutputFilename);
         $this->OutputFilename = $outputPath . \DIRECTORY_SEPARATOR . basename($this->OutputFilename, '.mp4') . '.mp4';
-
-
+        // Mediatag::$output->writeLn("<info>".$this->OutputFilename . "</>");
 
         // Mediatag::$output->writeLn([$this->overwrite,
         //     $this->StartTime, $this->EndTime, $this->OutputFilename, $this->InputFile]);
@@ -94,8 +97,7 @@ trait ShortHelper
         $format->setInitialParameters(['-nostdin', '-hide_banner']);
 
         $format->on('progress', function ($video, $format, $percentage) {
-            $this->progress->overwrite('<info>Info compilation called  ' . $percentage . '%');
-
+            $this->progress->overwrite('<comment>' . $percentage . '% </>');
         });
 
         $format->setKiloBitrate(1000);
