@@ -21,6 +21,8 @@ use Symfony\Component\VarDumper\Dumper\CliDumper;
 use UTM\Utilities\Colors;
 use UTM\Utilities\Debug\Debug;
 use UTM\Utilities\Debug\PrettyArray;
+use UTM\Utilities\Utilities;
+
 
 use function is_object;
 use function is_scalar;
@@ -141,6 +143,14 @@ class MediaLogger extends ConsoleLogger implements LoggerInterface
         $this->output  = $output;
 
         $this->logfile = $this->getLogFile();
+
+            //  $logs = Utilities::get_filelist(dirname($this->logfile), daysOld: 1);
+            // if (count($logs) > 0) {
+            //     foreach ($logs as $file) {
+            //         utmdump("Removing old log file: $file");
+            //         @unlink($file);
+            //     }
+            // }
 
         if (file_exists($this->logfile)) {
             $this->pruneLogFiles($this->logfile);

@@ -120,9 +120,7 @@ class Mediatag extends Command
                     }
                 }
             }
-
             self::$log->$method(...$args);
-
             // return '';
         } else {
             self::error($method . ' in ' . get_class(self::$log) . ' does not exist');

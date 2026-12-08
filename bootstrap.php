@@ -55,12 +55,15 @@ MediaLogger::$USE_DEBUG = false;
 Debug::$PrettyLogs  = false;
 Debug::$RealTimeLog = false;
 new Utm(__LOGFILE_DIR__);
+
+// utmdump(__LOGFILE_DIR__);
 $finder = new Finder();
 $finder->files()->in(__LOGFILE_DIR__)->date('before 1 days ago');
 foreach ($finder as $file) {
-    if ('phperror.log' != $file->getFilename()) {
-        // unlink($file->getRealPath());
-    }
+    // if ('phperror.log' != $file->getFilename()) {
+        //  utmdump("Removing old log file: ". $file->getRealPath());
+        unlink($file->getRealPath());
+    // }
 }
 
 // if (file_exists(__LOGFILE_DIR__.'/phperror.log')) {

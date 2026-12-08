@@ -44,21 +44,22 @@ class VideoDownloader
 
     public $registeredbufferFilters = [];
 
-    public function __construct() {}
+    public function __construct() {
+
+
+    }
 
     public static function log($message, $context = [], $file = '')
     {
         if ($file == '') {
             $file = self::$VideoLogFile;
         }
-
         Mediatag::file($file, $message, $context);
     }
 
     public static function logBuffer($message, $buffer, $file = '')
     {
         $buffer = MediatagExec::cleanBuffer($buffer);
-
         if (is_string($buffer) && ! str_contains($buffer, '%')) {
             self::log($message, $buffer, $file);
         }

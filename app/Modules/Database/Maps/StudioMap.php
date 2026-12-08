@@ -30,7 +30,7 @@ trait StudioMap
         $queryTerm = str_replace(' ', '', $text);
         $query     = 'SELECT library, path,studio,name FROM ' . __MYSQL_STUDIOS__ . " WHERE name LIKE '" . $queryTerm . "'";
         $result    = $this->queryOne($query);
-
+// utmdump(['lookupStudio', $query, $result]);
         if ($result !== null) {
             if ($returnPath === true) {
                 if ($result['library'] == 'Pornhub') {
@@ -40,17 +40,22 @@ trait StudioMap
 
                 if ($result['path'] === null || $result['path'] == '') {
                     //                  return false;
+
+                    utmdump(['lookupStudio', $result, $text,$queryTerm]);
                     if($result['studio'] == $result['name'] && $text != $result['studio']){
                             $result['studio'] = $text;
                     }
+                    utmdump($result);
                     unset($result['path']);
                 } else {
                     unset($result['studio']);
                 }
+                if(__LIBRARY__ != 'Pornhub'){
                     unset($result['library']);
+                }
                 unset($result['name']);
                 $path = implode('/', $result);
-
+utmdump($path);
                 return rtrim($path, '/');
             } else {
                 return $result['studio'];

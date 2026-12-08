@@ -19,6 +19,9 @@ final class Command extends MediaCommand
     public static $DEFAULT_CMD = false;
 
     public $command            = [
-        'clip' => ['renameVids' => null],
+        'clip' => [
+            'exec' => null,
+            'createClip' => true
+        ],
     ];
 }

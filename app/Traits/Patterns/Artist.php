@@ -335,4 +335,17 @@ trait Artist
 
         return $res;
     }
+
+    //   public function mapStudio($studio)
+    // {
+
+    //     $key = strtolower($studio);
+    //     $key = str_replace(' ', '', $key);
+    //     if (\array_key_exists($key, STUDIO_MAP)) {
+    //         return STUDIO_MAP[$key];
+    //     }
+
+    //     return $studio;
+    // }
+
 }

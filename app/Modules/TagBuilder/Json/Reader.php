@@ -257,7 +257,7 @@ class Reader extends TagReader
 
         foreach ($keyList as $json_key) {
             if ($tag == 'artist') {
-                // // utmdump(['artist', $this->json_array['cast']]);
+
             }
 
             if (\array_key_exists($json_key, $this->json_array)) {
@@ -304,9 +304,17 @@ class Reader extends TagReader
             }
 
             if ($tag == 'artist') {
+                //  $this->matchArtist($this->json_array['cast']);
                 if (! isset($this->tag_array['artist'])) {
                     $this->titleArtist();
                 }
+                $artistArray = explode(",", $this->tag_array['artist']);
+                foreach($artistArray as $key => $rep) {
+                    $ArtistValue[] = $this->matchArtist($rep);
+
+                }
+               $this->tag_array['artist']  = implode(', ', $ArtistValue);
+
             }
         }
         // utmdump([$tag, $this->tag_array]);
@@ -476,13 +484,13 @@ class Reader extends TagReader
         // utminfo(func_get_args());
 
         // $artists_array = $this->getPageDetails($this->json_array['webpage_url']);
-
         $string = strtolower($string);
 
         $string = str_replace(' ', '_', $string);
         // //   $name_key = str_replace('.', '', $name_key);
 
         $res    = MediaArray::matchArtist(ARTIST_MAP, $string);
+
         if ($res === null) {
             // // utmdump($string);
         }

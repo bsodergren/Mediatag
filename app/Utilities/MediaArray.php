@@ -28,7 +28,7 @@ class MediaArray
         $return_array = [];
         if ($diff == 'key') {
             foreach ($array as $key => $value) {
-                if (! array_key_exists($key, $compare)) {
+                if (! \array_key_exists($key, $compare)) {
                     $return_array[$key] = $value;
                 }
             }
@@ -47,7 +47,7 @@ class MediaArray
         // utminfo(func_get_args());
 
         $ret = array_filter($arr, function ($value) use ($string, $exact, $nodelim, $noCase) {
-            if (is_array($value)) {
+            if (\is_array($value)) {
                 if (str_contains($string, $value['name'])) {
                     if ($value['replacement'] != '') {
                         return $value['replacement'];
@@ -83,7 +83,7 @@ class MediaArray
             }
         });
 
-        if (count($ret) == 0) {
+        if (\count($ret) == 0) {
             return null;
         }
         $key = array_keys($ret);
@@ -99,22 +99,31 @@ class MediaArray
         $namesArray = [];
         foreach ($str_array as $i => $line) {
             $line = strtolower($line);
-            if (strlen($line) < 3) {
+            if (\strlen($line) < 3) {
                 continue;
             }
 
             foreach ($array as $key => $parts) {
                 if (str_starts_with($line, $parts['name'])) {
-                    // utmdump([$parts['name'], $line]);
 
-                    if (! array_key_exists($i + 1, $str_array)) {
-                        continue;
+                    if (\count($str_array) > 1) {
+                        // if ($parts['replacement'] != '') {
+                        //     $namesArray[] = $parts['replacement'];
+                        // } else {
+                        //     $namesArray[] = $parts['name'];
+                        // }
+                        if (! \array_key_exists($i + 1, $str_array)) {
+                            continue;
+                        }
+                        if ($parts['name'] == $line . '_' . $str_array[$i + 1]) {
+                            // continue;
+                        }
                     }
+
+
 
                     // utmdump(['Full Line' => $line . '_' . $str_array[$i + 1]]);
-                    if ($parts['name'] == $line . '_' . $str_array[$i + 1]) {
-                        // continue;
-                    }
+
                     if ($parts['replacement'] != '') {
                         $namesArray[] = $parts['replacement'];
                     } else {
@@ -122,6 +131,8 @@ class MediaArray
                     }
 
                     continue;
+                // } else {
+                //     $namesArray[] = $parts['name'];
                 }
 
                 // $shortName = str_replace('_', '', $parts['name']);
@@ -134,7 +145,7 @@ class MediaArray
                 // }
             }
         }
-        if (count($namesArray) == 0) {
+        if (\count($namesArray) == 0) {
             return null;
         }
         // utmdump($namesArray);
@@ -144,14 +155,18 @@ class MediaArray
 
     public static function array_iunique($array, $filter = null)
     {
-        $newNewArray =[];
-         $newarray = [];
+        $newNewArray = [];
+        $newarray = [];
         foreach ($array as $k => $v) {
-            $newarray[strtolower($v)] = $v;
+            $key = strtolower(str_replace(' ', '', $v));
+            if (\array_key_exists($key, $newarray)) {
+                continue;
+            }
+            $newarray[$key] = $v;
         }
         foreach ($newarray as $k => $v) {
 
-            if ($v == "") {
+            if ($v == '') {
                 continue;
             }
             $newNewArray[] = $v;
@@ -170,12 +185,12 @@ class MediaArray
         $videoArray = [];
 
         foreach ($array as $k => $file) {
-            if (is_array($file)) {
-                if (array_key_exists($field, $file)) {
+            if (\is_array($file)) {
+                if (\array_key_exists($field, $file)) {
                     $row        = $file[$field];
                     $row_exists = $file;
                     if ($field != 'video_file' && $exists) {
-                        if (array_key_exists('video_file', $file)) {
+                        if (\array_key_exists('video_file', $file)) {
                             $row_exists = $file['video_file'];
                         }
                     }

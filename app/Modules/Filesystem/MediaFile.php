@@ -260,10 +260,7 @@ class MediaFile
      */
     public static function file(string $filename, string $method = 'get'): mixed
     {
-        // utminfo(func_get_args());
-
         $obj = new static($filename);
-
         return $obj->{$method}();
     }
 

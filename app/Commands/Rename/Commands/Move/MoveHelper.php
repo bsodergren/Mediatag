@@ -152,10 +152,11 @@ trait MoveHelper
                 $Arraykey   = array_key_first($studios);
 
                 $studio_dir = $tagConn->lookupStudio('studio', $studios[$Arraykey], true);
+
                 if (false == $studio_dir) {
                     $ArraykeyLast = array_key_last($studios);
                     $studio_dir   = $tagConn->getStudioPath($studios[$ArraykeyLast]);
-                    // utmdd($studio_dir);
+                    //
                     if (false == $studio_dir) {
                         // continue;
                         $studio_dir = 'New/' . $studios[$Arraykey];
@@ -167,7 +168,6 @@ trait MoveHelper
                     $studio_dir   = $studio_dir . '/' . $studios[$ArraykeyLast];
                 }
             }
-            // utmdd($studio_dir);
 
             $arr        = explode('/', $studio_dir);
             $arr        = MediaArray::array_iunique($arr);
@@ -181,6 +181,7 @@ trait MoveHelper
 
             // utmdump($video_path);
             $newPath    = __PLEX_HOME__ . '/' . __LIBRARY__ . '/' . $video_path;
+
             // utmdump($newPath);
             $newPath    = str_replace(__LIBRARY__ . '/' . __LIBRARY__ . '/', __LIBRARY__ . '/', $newPath);
             // utmdump($newPath);
@@ -254,7 +255,7 @@ trait MoveHelper
                     // if (!file_exists($newFile)) {
                     Mediatag::$output->writeln('Renaming duplicate ' . PHP_EOL . '<file>' . File::videoPath($video_file) . '</> ' . PHP_EOL . '<comment> ' . File::videoPath($dupeFile) . '</>');
                     if (!Option::isTrue('test')) {
-                        (new SfSystem())->rename($video_file, $dupeFile, true);
+                       (new SfSystem())->rename($video_file, $dupeFile, true);
                     }
 
                     // if (!file_exists($video_file)) {
