@@ -103,7 +103,7 @@ trait ShortHelper
 
         $format->on('progress', function ($video, $format, $percentage) {
             $this->progress->overwrite('<comment>' . $percentage . '% </>');
-            // utmdump($percentage);
+            utmdump($percentage);
 
         });
 
