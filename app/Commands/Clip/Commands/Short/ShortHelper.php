@@ -60,8 +60,7 @@ trait ShortHelper
         $this->OutputFilename = $outputPath . \DIRECTORY_SEPARATOR . basename($this->OutputFilename, '.mp4') . '.mp4';
         // Mediatag::$output->writeLn("<info>".$this->OutputFilename . "</>");
 
-        // Mediatag::$output->writeLn([$this->overwrite,
-        //     $this->StartTime, $this->EndTime, $this->OutputFilename, $this->InputFile]);
+        // utmdd([$this->overwrite,$this->StartTime, $this->EndTime, $this->OutputFilename, $this->InputFile]);
         $exit = false;
         foreach ($this->required as $variable) {
             $value = $this->{$variable};
@@ -82,31 +81,42 @@ trait ShortHelper
 
     public function createShortFile()
     {
-
+        $this->progress->writeln("<info>Creating new Clip</info>");
+        // utmdd('');
         if (! file_exists($this->InputFile)) {
-            throw new \Exception("Input file does not exist: $this->InputFile");
+            throw new \Exception("[Error] Input file does not exist: $this->InputFile");
         }
 
         if ($this->overwrite && file_exists($this->OutputFilename)) {
             unlink($this->OutputFilename);
+            $this->progress->overwrite('Removing existing file');
         }
 
-        $ffmpeg           = FFMpeg::create(['timeout' => 36000], Mediatag::$log);
+        // utmdd($this->OutputFilename);
+
+        $ffmpeg           = FFMpeg::create(['timeout' => 36000]);
+           $this->progress->overwrite('New class');
         $video  = $ffmpeg->open($this->InputFile);
+        $this->progress->overwrite('Opening Video');
         $format = new \FFMpeg\Format\Video\X264('aac', 'libx264');
         $format->setInitialParameters(['-nostdin', '-hide_banner']);
 
         $format->on('progress', function ($video, $format, $percentage) {
             $this->progress->overwrite('<comment>' . $percentage . '% </>');
+            // utmdump($percentage);
+
         });
 
-        $format->setKiloBitrate(1000);
+        // $format->setKiloBitrate(1000);
         $startTime = $this->StartTime;
         $duration = ($this->EndTime - $this->StartTime);
         $video->filters()->clip(
             \FFMpeg\Coordinate\TimeCode::fromSeconds($startTime),
             \FFMpeg\Coordinate\TimeCode::fromSeconds($duration),
         );
+        $this->progress->overwrite('Writing file');
         $video->save($format, $this->OutputFilename);
+        $this->progress->overwrite('Finished writing file');
+
     }
 }
