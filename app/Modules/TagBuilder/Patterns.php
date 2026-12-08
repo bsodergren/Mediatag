@@ -189,12 +189,12 @@ class Patterns extends TagBuilder
     private static function classStudio($class)
     {
         $classparts = explode('\\', $class);
-        $classPath  = $classparts[count($classparts) - 2];
+        $classPath  = $classparts[\count($classparts) - 2];
 
         $className  = end($classparts);
         $className  = Strings::StudioName($className, false);
 
-        $parts      = preg_split('/(?=[A-Z])/', $className, -1, PREG_SPLIT_NO_EMPTY);
+        $parts      = preg_split('/(?=[A-Z])/', $className, -1, \PREG_SPLIT_NO_EMPTY);
         $className  = implode(' ', $parts);
 
         return [$classPath, $className];
@@ -216,42 +216,41 @@ class Patterns extends TagBuilder
 
         // $this->getKeyName($studio);
 
-        if (! array_key_exists($studio, $regex)) {
+        if (! \array_key_exists($studio, $regex)) {
             $studio = 'default';
         }
 
-        if (! is_null($this->network)) {
+        if ($this->network !== null) {
             $network = str_replace(' ', '', $this->network);
             $network = strtolower($network);
 
-            if (array_key_exists($network, $regex)) {
+            if (\array_key_exists($network, $regex)) {
                 $studio = $network;
             }
         }
 
         $array  = $regex[$studio];
 
-        if (! array_key_exists($tag, $array)) {
+        if (! \array_key_exists($tag, $array)) {
             $array = $regex['default'];
 
             return false;
         }
         $array  = $array[$tag];
-        if (! array_key_exists($key, $array)) {
+        if (! \array_key_exists($key, $array)) {
             $array = $regex['default'];
             $array = $array[$tag];
         }
 
 
-        if($key == 'pattern'){
-            if( array_key_exists('new', $array))
-            {
+        if ($key == 'pattern') {
+            if (\array_key_exists('new', $array)) {
                 $array[$key] =  VideoPattern::pattern($array[$key]);
             }
 
             return $array[$key];
         }
-         //
+
 
         return $array[$key];
     }
@@ -313,7 +312,7 @@ class Patterns extends TagBuilder
     {
         // utminfo(func_get_args());
 
-        if (is_array($arr)) {
+        if (\is_array($arr)) {
             $studioArray[] = $key_studio;
             foreach ($arr as $studio) {
                 if ($key_studio == $studio) {

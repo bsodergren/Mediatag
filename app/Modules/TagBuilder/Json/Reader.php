@@ -153,12 +153,13 @@ class Reader extends TagReader
         // utminfo(func_get_args());
 
         $this->title();
-//         utmdump($this->tag_array);
+        //         utmdump($this->tag_array);
         if (\array_key_exists('title', $this->tag_array)) {
             $string                    = $this->tag_array['title'];
             $string                    = $this->matchArtist($string);
             $this->tag_array['artist'] = $string;
         }
+
         return null;
     }
 
@@ -208,7 +209,7 @@ class Reader extends TagReader
             case 'genre':
                 $this->getJsonValue($tag, ['tags', 'categories']);
 
-//                 utmdump( $this->tag_array['genre']);
+                //                 utmdump( $this->tag_array['genre']);
                 break;
             case 'title':
                 $this->getJsonValue($tag, ['title']);
@@ -222,9 +223,9 @@ class Reader extends TagReader
             case 'studio':
                 $this->getJsonValue($tag, ['uploader', 'channel', 'series']);
                 break;
-            // case 'keyword':
-            //     $this->getJsonValue($tag, ['tags', 'categories']);
-            //     break;
+                // case 'keyword':
+                //     $this->getJsonValue($tag, ['tags', 'categories']);
+                //     break;
             case 'artist':
                 $this->getJsonValue($tag, ['cast']);
                 break;
@@ -262,7 +263,9 @@ class Reader extends TagReader
             if (\array_key_exists($json_key, $this->json_array)) {
                 $value                 = $this->json_array[$json_key];
                 if ($tag == 'studio') {
+                    // utmdd(['mapStudio', $value, STUDIO_MAP]);
                     $value =  str_replace('-', ' ', $value);
+                    $value = $this->mapStudio($value);
                     $value = ucwords($value);
                 }
                 if ($json_key == 'categories') {

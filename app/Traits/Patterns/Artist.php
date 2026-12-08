@@ -23,7 +23,8 @@ trait Artist
     public function getArtistRegex()
     {
         // utminfo(func_get_args());
-            $pattern = $this->getKeyValue('artist', 'pattern');
+        $pattern = $this->getKeyValue('artist', 'pattern');
+
         return $pattern;
     }
 
@@ -84,9 +85,9 @@ trait Artist
         $names          = str_replace('_1080p', '', $names);
         $names          = str_replace($this->getArtistDelim(), $delim, $names);
         $names          = str_replace('_', ' ', $names);
-        $names = \ucwords($names,', ');
+        $names = ucwords($names, ', ');
         $names_array    = explode($delim, $names);
-//           utmdump($names);
+        //           utmdump($names);
 
         /*
         $artist_matches = array_change_key_case($this->artist_match, CASE_LOWER);
@@ -107,12 +108,12 @@ trait Artist
             //  $aName = ucwords($aName);
             $aName = str_replace(' ', '', $aName);
 
-            $parts = preg_split('/(?=[A-Z])/', $aName, -1, PREG_SPLIT_NO_EMPTY);
+            $parts = preg_split('/(?=[A-Z])/', $aName, -1, \PREG_SPLIT_NO_EMPTY);
             $aName = implode(' ', $parts);
             //  $name_key = str_replace(' ', '', $name_key);
 
             if ($this->ignoreArtist($aName) === true) {
-//                  utmdump(['ignored' => $aName]);
+                //                  utmdump(['ignored' => $aName]);
 
                 continue;
             }
@@ -124,42 +125,42 @@ trait Artist
 
                 $matchedName = self::CheckArtist($name_key);
 
-                if ($matchedName !== false && count($matchedName) == 1) {
+                if ($matchedName !== false && \count($matchedName) == 1) {
                     $matchedNames[] = $matchedName[0]['star_name'];
                 } else {
 
                     foreach ($parts as $index => $PartName) {
                         $matchedName = self::CheckArtist($PartName);
                         if ($matchedName !== false) {
-                            if (count($matchedName) > 1) {
+                            if (\count($matchedName) > 1) {
                                 $second      = '';
                                 $third       = '';
-                                if (array_key_exists($index + 1, $parts)) {
+                                if (\array_key_exists($index + 1, $parts)) {
                                     $second = $parts[$index + 1];
                                 }
                                 $nameMatches = self::CheckArtist($PartName . $second);
                                 // utmdump(['nameMatches Name' => $nameMatches]);
                                 if ($nameMatches !== false) {
-                                    if (count($nameMatches) > 1) {
+                                    if (\count($nameMatches) > 1) {
                                         $second          = '';
                                         $third           = '';
-                                        if (array_key_exists($index + 1, $parts)) {
+                                        if (\array_key_exists($index + 1, $parts)) {
                                             $second = $parts[$index + 1];
                                         }
-                                        if (array_key_exists($index + 2, $parts)) {
+                                        if (\array_key_exists($index + 2, $parts)) {
                                             $third = $parts[$index + 2];
                                         }
 
                                         $moreNameMatches = self::CheckArtist($PartName . $second . $third);
                                         // utmdump(['moreNameMatches Name' => $moreNameMatches]);
                                         if ($moreNameMatches !== false) {
-                                            if (count($nameMatches) == 1) {
+                                            if (\count($nameMatches) == 1) {
                                                 $second         = '';
                                                 $third          = '';
-                                                if (array_key_exists($index + 1, $parts)) {
+                                                if (\array_key_exists($index + 1, $parts)) {
                                                     $second = $parts[$index + 1];
                                                 }
-                                                if (array_key_exists($index + 2, $parts)) {
+                                                if (\array_key_exists($index + 2, $parts)) {
                                                     $third = $parts[$index + 2];
                                                 }
                                                 $matchedNames[] = $PartName . $second . $third;
@@ -173,14 +174,14 @@ trait Artist
                                         }
                                     } else {
                                         $second         = '';
-                                        if (array_key_exists($index + 1, $parts)) {
+                                        if (\array_key_exists($index + 1, $parts)) {
                                             $second = $parts[$index + 1];
                                         }
                                         $matchedNames[] = $PartName . ' ' . $second;
                                     }
 
                                     continue;
-                                    //utmdd([$matchedName, $matchedNames]);
+                                    // utmdd([$matchedName, $matchedNames]);
                                 }
                             }
                         }
@@ -215,18 +216,19 @@ trait Artist
 
         //     // $matchedNames = MediaArray::array_iunique(array_merge($matchedNames, $titleNames));
         // }
-        if (count($matchedNames) > 0) {
+        if (\count($matchedNames) > 0) {
             $delim      = ', ';
             $names      = implode($delim, $matchedNames);
 
             $names      = str_replace('_', ' ', $names);
-                        $names      = str_replace('-', ' ', $names);
+            $names      = str_replace('-', ' ', $names);
 
             $names      = str_replace('  ', ' ', $names);
             $names      = ucwords($names);
 
             $nameString = str_replace(', ', ',', $names);
-// utmdump($nameString);
+
+            // utmdump($nameString);
             return $nameString;
         }
 
@@ -271,13 +273,13 @@ trait Artist
                 }
                 // utmdd($this->getArtistMatch());
                 $matchKeys = $this->getArtistMatch();
-                if (! is_array($matchKeys)) {
+                if (! \is_array($matchKeys)) {
                     $tmp       = $matchKeys;
                     unset($matchKeys);
                     $matchKeys = [$tmp];
                 }
                 foreach ($matchKeys as $keyMatch) {
-                    if (! array_key_exists($keyMatch, $output_array)) {
+                    if (! \array_key_exists($keyMatch, $output_array)) {
                         continue;
                     }
                     if ($output_array[$keyMatch] == '') {
@@ -287,10 +289,11 @@ trait Artist
                 }
 
 
-                if (count($names) == 0) {
+                if (\count($names) == 0) {
                     return null;
                 }
                 $name      = implode($delim, $names);
+
                 return $this->getArtistTransform($name, $delim);
             }
         }
@@ -315,7 +318,7 @@ trait Artist
         }
         $res     = $db->$getFunc(__MYSQL_ARTIST_PH__, columns: ['star_name']);
         if ($one === true) {
-            if (is_null($res)) {
+            if ($res === null) {
                 $res = [];
             } else {
                 $t   = $res;
@@ -325,7 +328,7 @@ trait Artist
         }
         // utmdump([$res, $db->getLastQuery()]);
 
-        if (count($res) == 0) {
+        if (\count($res) == 0) {
             return false;
         }
         // utmdd([$res, $name]);

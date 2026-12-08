@@ -45,7 +45,7 @@ class TagBuilder
         $updates     = [];
         // UTMlog::Logger('ReaderObj', $this->ReaderObj);
         $jsonupdates = [];
-        if (! defined('__UPDATE_SET_ONLY__') || OptionIsTrue('add')) {
+        if (! \defined('__UPDATE_SET_ONLY__') || OptionIsTrue('add')) {
             // if (str_starts_with($this->video_key, 'x')) {
             $updates     = $this->ReaderObj->getFileValues();
             // utmdump($updates);
@@ -56,7 +56,7 @@ class TagBuilder
             // if (! str_starts_with($this->video_key, 'x')) {
             $jsonupdates = $this->ReaderObj->getJsonValues();
 
-            if (count($jsonupdates) > 0) {
+            if (\count($jsonupdates) > 0) {
                 Mediatag::notice('jsonupdates {jsonupdates} ', ['jsonupdates' => $jsonupdates]);
 
                 // if ($updates !== null) {
@@ -133,7 +133,7 @@ class TagBuilder
                     $updates[$tag] = $this->addNetwork($current, $updates);
                 }
             }
-            if (is_array($current) && is_array($updates)) {
+            if (\is_array($current) && \is_array($updates)) {
                 $videoInfo['updateTags'] = self::compareTags($current, $updates);
             }
         }
@@ -161,15 +161,15 @@ class TagBuilder
             }
         }
 
-        if (array_key_exists('studio', $current)) {
+        if (\array_key_exists('studio', $current)) {
             $studio = $current['studio'];
         }
 
-        if (array_key_exists('studio', $updates)) {
+        if (\array_key_exists('studio', $updates)) {
             $tmpStudio = $updates['studio'];
         }
 
-        if (array_key_exists('network', $updates)) {
+        if (\array_key_exists('network', $updates)) {
             $tmpNetwork = $updates['network'];
 
             if ($tmpNetwork !== null) {
@@ -181,7 +181,7 @@ class TagBuilder
                 }
             }
         } else {
-            if (array_key_exists('network', $current)) {
+            if (\array_key_exists('network', $current)) {
                 $tmpNetwork = $current['network'];
                 if ($tmpNetwork !== null) {
                     if ($tmpStudio != $tmpNetwork) {
@@ -281,11 +281,11 @@ class TagBuilder
             $new_tag        = $tag . '_new';
             ${$new_tag}     = null;
 
-            if (array_key_exists($tag, $Current)) {
+            if (\array_key_exists($tag, $Current)) {
                 ${$current_tag} = $Current[$tag];
             }
 
-            if (array_key_exists($tag, $New)) {
+            if (\array_key_exists($tag, $New)) {
                 ${$new_tag} = $New[$tag];
             }
 
@@ -336,12 +336,12 @@ class TagBuilder
         $dump = [];
 
         foreach ($array[0] as $k => $v) {
-            if (is_array($v)) {
+            if (\is_array($v)) {
                 $keys = array_keys($v);
 
                 // utmdump(['DumpTag' => $source, 'tag' => $tag, 'keys' => $keys]);
                 foreach ($keys as $key) {
-                    if (is_array($v[$key])) {
+                    if (\is_array($v[$key])) {
                         $second_key                = array_keys($v[$key]);
                         $dump[$source][$tag][$key] = $v[$key][$tag];
                     } else {
@@ -355,7 +355,7 @@ class TagBuilder
             }
         }
 
-        if (count($dump) > 0) {
+        if (\count($dump) > 0) {
             // utmdump($dump);
         }
     }

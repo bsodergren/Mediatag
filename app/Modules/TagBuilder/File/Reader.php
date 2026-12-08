@@ -200,19 +200,6 @@ class Reader extends TagReader
         }
 
         return null;
-        // //
-    }
-
-    public function mapStudio($studio)
-    {
-        // utminfo(func_get_args());
-
-        $key = strtolower($studio);
-        if (\array_key_exists($key, STUDIO_MAP)) {
-            return STUDIO_MAP[$key];
-        }
-
-        return $studio;
     }
 
     public function getNetwork()
@@ -229,7 +216,7 @@ class Reader extends TagReader
 
 
             if ($tags !== null) {
-                if(array_key_exists('network', $tags)){
+                if (\array_key_exists('network', $tags)) {
                     $this->network = $tags['network'];
                 } else {
                     $this->network = null;
@@ -307,15 +294,17 @@ class Reader extends TagReader
         return null;
     }
 
-  public function getSeason()
+    public function getSeason()
     {
         // utminfo(func_get_args());
         $res = $this->getFileTag('season');
         if ($res === false) {
             return null;
         }
+
         return $res;
     }
+
     public function getEpisode()
     {
         // utminfo(func_get_args());
@@ -362,6 +351,7 @@ class Reader extends TagReader
             //  } else {
             //     $result =  $this->{$method}();
         }
+
         return $result;
     }
 }

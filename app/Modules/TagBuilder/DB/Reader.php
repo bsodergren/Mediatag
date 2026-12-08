@@ -80,9 +80,9 @@ class Reader extends TagReader
     {
         // utminfo(func_get_args());
         // Mediatag::notice('Getting tag info for {tag}', ['tag'=>$tag]);
-        if (array_key_exists($tag, $this->tag_array)) {
+        if (\array_key_exists($tag, $this->tag_array)) {
             if ($tag == 'studio') {
-                if (array_key_exists('network', $this->tag_array)) {
+                if (\array_key_exists('network', $this->tag_array)) {
                     $this->tag_array[$tag] .= '/' . $this->tag_array['network'];
                 }
             }
@@ -116,7 +116,7 @@ class Reader extends TagReader
 
         $result     = Storage::$DB->query($query);
         $info       = null;
-        if (count($result) != 1) {
+        if (\count($result) != 1) {
             return null;
         }
 

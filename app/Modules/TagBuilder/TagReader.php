@@ -16,6 +16,7 @@ use Mediatag\Modules\TagBuilder\Meta\Reader as metaReader;
 use Mediatag\Traits\MetaTags;
 use UTM\Utilities\DynamicProperty;
 use UTM\Utilities\Option;
+use Mediatag\Traits\Patterns\Studio;
 
 use function array_key_exists;
 
@@ -23,6 +24,7 @@ class TagReader
 {
     use DynamicProperty;
     use MetaTags;
+    use Studio;
 
     public $tag_array = [];
 
@@ -138,16 +140,17 @@ class TagReader
         return $this;
     }
 
-    public function getJsonValues($tag=null)
+    public function getJsonValues($tag = null)
     {
         // utminfo(func_get_args());
         $json = new jsonReader($this->videoData);
-if($tag !== null){
-    $method = 'get' . ucfirst($tag);
-    if (method_exists($json, $method)) {
-        return $json->{$method}();
-    }
-}
+        if ($tag !== null) {
+            $method = 'get' . ucfirst($tag);
+            if (method_exists($json, $method)) {
+                return $json->{$method}();
+            }
+        }
+
         return $json->getTagArray();
     }
 
@@ -183,7 +186,7 @@ if($tag !== null){
         // utminfo(func_get_args());
         foreach ($this->taglist as $tag) {
             $this->{$tag}();
-            if (array_key_exists($tag, $this->tag_array)) {
+            if (\array_key_exists($tag, $this->tag_array)) {
                 if ($this->tag_array[$tag] !== null) {
                     if ($clean === true) {
                         $this->tag_array[$tag] = $this->CleanMetaValue($tag, $this->tag_array[$tag]);
@@ -192,8 +195,8 @@ if($tag !== null){
             }
         }
 
-        if (is_array($this->videoData)) {
-            if (array_key_exists('video_name', $this->videoData)) {
+        if (\is_array($this->videoData)) {
+            if (\array_key_exists('video_name', $this->videoData)) {
                 $this->Episode();
                 $this->Season();
                 // $tvParams = MetaEntities::CheckForTvParams($this->videoData['video_name']);

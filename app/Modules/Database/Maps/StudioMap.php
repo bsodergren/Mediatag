@@ -10,6 +10,19 @@ use UTM\Utilities\Option;
 
 trait StudioMap
 {
+
+    public  function getStudioMap()
+    {
+        $map=[];
+        $query     = 'SELECT name,studio FROM mediatag_studio_map ';
+        $result    = $this->query($query);
+        foreach ($result as $row) {
+            $key = strtolower($row['name']);
+            $map[$key] = $row['studio'];
+        }
+        return $map;
+        // utmdd(['getStudioMap', $map]);
+    }
     public function getStudioPathMap($tag, $text) {}
 
     public function lookupStudio($tag, $text, $returnPath = false)

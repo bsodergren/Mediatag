@@ -58,7 +58,7 @@ trait Title
             $success = preg_match($regex, $this->video_name, $output_array);
 
             if ($success != 0) {
-                if (! array_key_exists($this->gettitleMatch(), $output_array)) {
+                if (! \array_key_exists($this->gettitleMatch(), $output_array)) {
                     return null;
                 }
                 $video_key = MediaFile::getVideoKey($this->video_name);

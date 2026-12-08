@@ -73,7 +73,7 @@ trait Helper
     {
         // utminfo(func_get_args());
         $VideoList   = $this->VideoList['file'];
-        $count       = count($VideoList);
+        $count       = \count($VideoList);
 
         $progressBar = new ProgressBar(Mediatag::$Display->BarSection1, $count);
         $progressBar->setBarWidth(__CONSOLE_WIDTH__ - 50);
@@ -98,7 +98,7 @@ trait Helper
         }
 
         $VideoList   = $this->VideoList['file'];
-        $count       = count($VideoList);
+        $count       = \count($VideoList);
         $idx         = 1;
         $progressBar = new ProgressBar(Mediatag::$Display->BarSection1, $count);
         $progressBar->setBarWidth(__CONSOLE_WIDTH__ - 50);
@@ -118,14 +118,14 @@ trait Helper
             $videoArray = $tagBuilder->getTags($videoInfo);
             $message    = str_replace(__CURRENT_DIRECTORY__, '.', $videoInfo['video_path']) . '/' . $videoInfo['video_name'];
             // utmdump('videoArray', $videoArray);
-            if (count($videoArray['updateTags']) > 0) {
-            //  $cacheKey = $videoArray['video_key'] ?? $videoArray['video_name'];
+            if (\count($videoArray['updateTags']) > 0) {
+                //  $cacheKey = $videoArray['video_key'] ?? $videoArray['video_name'];
 
 
-            // $value = Mediatag::$tagCache->get( $cacheKey, function () use ($videoArray) {
-            //     utmdump(['Cache miss for key: ' . $cacheKey . ' - caching videoArray ', $videoArray]);
-            //     return $videoArray;
-            // });
+                // $value = Mediatag::$tagCache->get( $cacheKey, function () use ($videoArray) {
+                //     utmdump(['Cache miss for key: ' . $cacheKey . ' - caching videoArray ', $videoArray]);
+                //     return $videoArray;
+                // });
                 $this->ChangesArray[] = $videoArray;
                 // $this->LogDifferences($videoArray);
                 $message              = Mediatag::$Display->truncate($message, __CONSOLE_WIDTH__ - 35);
@@ -140,7 +140,7 @@ trait Helper
         // $progressBar2->finish();
         $progressBar->finish();
         Mediatag::$Display->BarBottom->clear();
-                    // utmdump(count($this->ChangesArray));
+        // utmdump(count($this->ChangesArray));
 
     }
 
@@ -211,7 +211,7 @@ trait Helper
         }
         // utmdd($videoBlockInfo);
 
-        if (is_array($videoBlockInfo)) {
+        if (\is_array($videoBlockInfo)) {
             $videoBlockInfo = Mediatag::$Display->sortBlocks($videoBlockInfo);
 
             Mediatag::$Display->VideoInfoSection->overwrite($videoBlockInfo);
@@ -238,7 +238,7 @@ trait Helper
         //     // utminfo(func_get_args());
 
         $videoList = $this->ChangesArray;
-        $count     = count($videoList);
+        $count     = \count($videoList);
         // utmdd([$videoList, $count]);
         $idx       = 1;
 
@@ -246,7 +246,7 @@ trait Helper
         // Mediatag::$Display->displayTimer = $this->displayTimer;
 
         foreach ($videoList as $key => $videoArray) {
-            $updateCount = count($videoArray['updateTags']);
+            $updateCount = \count($videoArray['updateTags']);
             $this->writeMetaToVideo($videoArray, $count, $idx);
 
             if ($count != $idx) {
@@ -255,7 +255,7 @@ trait Helper
                     $line_array[] = ' ';
                     // Mediatag::$output->writeln($count.' '.$n);
                 }
-                $line       = implode(PHP_EOL, $line_array);
+                $line       = implode(\PHP_EOL, $line_array);
                 Mediatag::$output->writeln($line);
             }
 
@@ -349,14 +349,14 @@ trait Helper
     private function LogDifferences($videoarray)
     {
         // utminfo(func_get_args());
-        $logString = 'File: ' . $videoarray['video_name'] . PHP_EOL;
+        $logString = 'File: ' . $videoarray['video_name'] . \PHP_EOL;
 
         foreach ($videoarray['updateTags'] as $tag => $value) {
-            $logString .= "\t" . 'Tag: ' . $tag . PHP_EOL;
-            if (! is_null($videoarray['currentTags'][$tag]) || $videoarray['currentTags'][$tag] != '') {
-                $logString .= "\t\t" . 'Current: ' . $videoarray['currentTags'][$tag] . PHP_EOL;
+            $logString .= "\t" . 'Tag: ' . $tag . \PHP_EOL;
+            if ($videoarray['currentTags'][$tag] !== null || $videoarray['currentTags'][$tag] != '') {
+                $logString .= "\t\t" . 'Current: ' . $videoarray['currentTags'][$tag] . \PHP_EOL;
             }
-            $logString .= "\t\t" . 'New: ' . $value . PHP_EOL;
+            $logString .= "\t\t" . 'New: ' . $value . \PHP_EOL;
         }
         MediaFile::file_append_file(__LOGFILE_DIR__ . '/changes/' . basename($videoarray['video_name'], '.mp4') . '.log', $logString);
     }

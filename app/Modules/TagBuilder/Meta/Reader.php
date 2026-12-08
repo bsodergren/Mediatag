@@ -78,7 +78,7 @@ class Reader extends TagReader
     private function get($tag)
     {
         // utminfo(func_get_args());
-        if (! array_key_exists($tag, $this->tag_array)) {
+        if (! \array_key_exists($tag, $this->tag_array)) {
             $this->tag_array[$tag] = null;
         }
         // utmdump([$tag, $this->tag_array[$tag]]);

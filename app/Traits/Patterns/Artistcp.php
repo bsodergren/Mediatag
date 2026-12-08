@@ -92,7 +92,7 @@ trait Artistcp
         $names          = str_replace($matched_delim, $delim, $names);
         $names_array    = explode($delim, $names);
 
-        $artist_matches = array_change_key_case($this->artist_match, CASE_LOWER);
+        $artist_matches = array_change_key_case($this->artist_match, \CASE_LOWER);
         $prev_name      = '';
         /*$total_names = count($names_array);
         $new_array = [];
@@ -106,7 +106,7 @@ trait Artistcp
         */
         // utmdump($names_array);
         foreach ($names_array as $aName) {
-            $parts = preg_split('/(?=[A-Z])/', $aName, -1, PREG_SPLIT_NO_EMPTY);
+            $parts = preg_split('/(?=[A-Z])/', $aName, -1, \PREG_SPLIT_NO_EMPTY);
 
             $aName = implode(' ', $parts);
 
@@ -126,12 +126,12 @@ trait Artistcp
                     }
 
                     return false;
-                }, ARRAY_FILTER_USE_KEY);
+                }, \ARRAY_FILTER_USE_KEY);
                 $key      = array_key_first($matched);
 
                 if ($matched !== false) {
                     // utmdd([$matched[$key] ,$name_key,$aName]);
-                    if (! array_key_exists($key, $artist_matches)) {
+                    if (! \array_key_exists($key, $artist_matches)) {
                         continue;
                     }
                     $aName = $artist_matches[$key];
@@ -168,7 +168,7 @@ trait Artistcp
             }
             $namesArray = MediaArray::array_iunique(array_merge($namesArray, $titleNames));
         }
-        if (count($namesArray) > 0) {
+        if (\count($namesArray) > 0) {
             $delim = ', ';
             $names = implode($delim, $namesArray);
 
@@ -214,7 +214,7 @@ trait Artistcp
                 } else {
                     $delim = ', ';
                 }
-                if (! array_key_exists($this->getArtistMatch(), $output_array)) {
+                if (! \array_key_exists($this->getArtistMatch(), $output_array)) {
                     return null;
                 }
                 if ($output_array[$this->getArtistMatch()] == '') {

@@ -34,6 +34,7 @@ trait StudioReader
                 $studio_array[$idx] = $studio_string;
             }
         }
+
         return implode('/', $studio_array);
     }
 
@@ -56,7 +57,7 @@ trait StudioReader
 
             if ($studio_array[0] !== null) {
                 $this->studio = $studio_array[0];
-                if (array_key_exists('1', $studio_array)) {
+                if (\array_key_exists('1', $studio_array)) {
                     $this->network =  $this->studio;
                     $this->studio  = $studio_array[1];
                 }
@@ -73,8 +74,8 @@ trait StudioReader
 
         $return       = $json->studio();
 
-        if (count($return) > 0) {
-            if (array_key_exists('studio', $return)) {
+        if (\count($return) > 0) {
+            if (\array_key_exists('studio', $return)) {
                 $this->studio = $return['studio'];
             }
         }
@@ -95,7 +96,7 @@ trait StudioReader
 
         // UTMlog::Logger('File Studio Dir', $matches);
         if ($success == true) {
-            if (array_key_exists(2, $matches)) {
+            if (\array_key_exists(2, $matches)) {
                 $network = $matches[1];
                 $studio  = $matches[2];
                 foreach (__SKIP_STUDIOS__ as $k) {
@@ -139,7 +140,7 @@ trait StudioReader
         // utmdd($options);
         if ($options !== null) {
             $opt = explode('=', $options);
-            if (count($opt) > 1) {
+            if (\count($opt) > 1) {
                 $classOption = [
                     'Studio'      => $opt[1],
                     'ExtendClass' => $this->getStudioClass($opt[0]),
