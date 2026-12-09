@@ -20,10 +20,10 @@ OPTIONS=""
 
 PrevEvent=""
 MovedFile="NO"
-TEST="NO"
+TEST="YES"
 PreviousFilename=""
-DEBUG="NO"
-COLOR_OUTPUT="NO"
+DEBUG="YES"
+COLOR_OUTPUT="YES"
 if [[ "$TEST" == "YES" ]]; then
 	DEBUG="YES"
 fi
@@ -71,7 +71,7 @@ function update_media_db
 
 	exec_cmd $MEDIADB_CMD $SILENT --path="$directory" -f="$FILE"
 	exec_cmd $MEDIADB_CMD $SILENT --path="$directory" most
-	exec_cmd $MEDIADB_CMD $SILENT --path="$directory" preview
+	# exec_cmd $MEDIADB_CMD $SILENT --path="$directory" preview
 
 	echo $(string.green "Finished updating database for $filename")
 

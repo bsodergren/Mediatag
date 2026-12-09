@@ -46,14 +46,15 @@ ini_set('error_log', __LOGFILE_DIR__.'/phperror.log');
 require_once __CONFIG_LIB__.'/variables.php';
 require_once __CONFIG_LIB__.'/ConsoleEventListeners.php';
 
-MediaLogger::$USE_DEBUG = false;
+MediaLogger::$USE_DEBUG = true;
 // MediaLogger::$pruneLogs = true;
 // Tracy\Debugger::enable(Tracy\Debugger::DEVELOPMENT, __LOGFILE_DIR__);
 
 // Debug::$AppRootDir  = __APP_HOME__.\DIRECTORY_SEPARATOR.'app';
-// Debug::$AppTraceDir = __LOGFILE_DIR__;
+Debug::$AppTraceDir = __LOGFILE_DIR__;
 Debug::$PrettyLogs  = false;
-Debug::$RealTimeLog = false;
+Debug::$RealTimeLog = true;
+// Debug::$DefaultLogDir =
 new Utm(__LOGFILE_DIR__);
 
 // utmdump(__LOGFILE_DIR__);

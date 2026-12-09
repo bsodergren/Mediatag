@@ -11,7 +11,7 @@ KEYWORD=""
 LEVEL=""
 STRIP_PATH="/home/bjorn/scripts/Mediatag"
 OUTPUT=""
-MAX_LINES=0
+MAX_LINES=50
 
 # --- Color codes ---
 RED=$'\033[0;31m'

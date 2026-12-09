@@ -81,7 +81,7 @@ trait ShortHelper
 
     public function createShortFile()
     {
-        $this->progress->writeln("<info>Creating new Clip</info>");
+        // $this->progress->writeln("<info>Creating new Clip</info>");
         // utmdd('');
         if (! file_exists($this->InputFile)) {
             throw new \Exception("[Error] Input file does not exist: $this->InputFile");
@@ -95,9 +95,9 @@ trait ShortHelper
         // utmdd($this->OutputFilename);
 
         $ffmpeg           = FFMpeg::create(['timeout' => 36000]);
-           $this->progress->overwrite('New class');
+        //    $this->progress->overwrite('New class');
         $video  = $ffmpeg->open($this->InputFile);
-        $this->progress->overwrite('Opening Video');
+        // $this->progress->overwrite('Opening Video');
         $format = new \FFMpeg\Format\Video\X264('aac', 'libx264');
         $format->setInitialParameters(['-nostdin', '-hide_banner']);
 
@@ -114,9 +114,9 @@ trait ShortHelper
             \FFMpeg\Coordinate\TimeCode::fromSeconds($startTime),
             \FFMpeg\Coordinate\TimeCode::fromSeconds($duration),
         );
-        $this->progress->overwrite('Writing file');
+        // $this->progress->overwrite('Writing file');
         $video->save($format, $this->OutputFilename);
-        $this->progress->overwrite('Finished writing file');
+        // $this->progress->overwrite('Finished writing file');
 
     }
 }

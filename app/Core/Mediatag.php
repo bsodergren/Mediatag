@@ -9,6 +9,7 @@ namespace Mediatag\Core;
 use Mediatag\Modules\Database\Storage;
 use Mediatag\Modules\Display\ConsoleOutput;
 use Mediatag\Modules\Display\Display;
+use Mediatag\Modules\Display\MediaTable;
 use Mediatag\Modules\Filesystem\MediaFile;
 use Mediatag\Modules\Filesystem\MediaFinder;
 use Symfony\Component\Console\Command\Command;
@@ -56,6 +57,7 @@ class Mediatag extends Command
     public $videoArray;
 
     public static $output;
+    public static $Table;
 
     public $command;
 
@@ -157,6 +159,8 @@ class Mediatag extends Command
         self::$Cursor             = new Cursor(self::$output);
         self::$Console            = new ConsoleOutput(self::$output, self::$input);
         self::$Display            = new Display(self::$output);
+                self::$Table            = new MediaTable(self::$output);
+
         self::$Storage            = new Storage();
         self::$dbconn             = self::$Storage; // Storage::$DB;
 

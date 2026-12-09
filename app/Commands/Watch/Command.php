@@ -23,6 +23,14 @@ final class Command extends MediaCommand
 
     public const USE_SEARCH  = false;
 
+    public static $DEFAULT_CMD = true;
+
+    public $command            = [
+        'watch' => [
+            // 'init'   => null,
+            // 'exec'         => null,
+        ],
+    ];
     //     protected function execute(InputInterface $input, OutputInterface $output): int
     //     {
     // //        Mediatag::$output->write('Updating timestamp... ');
