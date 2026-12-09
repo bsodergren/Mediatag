@@ -31,7 +31,7 @@ class Process extends Mediatag
 
     public $method;
 
-    protected $useFuncs    = ['addMeta'];
+    protected $useFuncs    = [];
 
     public $displayTable;
 
@@ -44,7 +44,7 @@ class Process extends Mediatag
 
         parent::boot($input, $output);
         if (Option::isTrue('search')) {
-            parent::$SearchArray = parent::$finder->ExecuteSearch();
+            // parent::$SearchArray = parent::$finder->ExecuteSearch();
         }
 
         self::$TestObj = new TestCommands($input, $output);
@@ -71,14 +71,30 @@ class Process extends Mediatag
         }
     }
 
+    public function exec($option = null)
+    {
+        Mediatag::debug('Running Exec on test process');
+
+        // $this->VideoList = parent::getVideoArray();
+        // if (\count($this->VideoList['file']) == 0) {
+        //     return SymCommand::SUCCESS;
+        // }
+    }
+
     public function execCmdOption()
     {
+                Mediatag::debug(__METHOD__ .' ' . $this->method );
+
         if ($this->method !== null) {
             $fileList = $this->VideoList['file'];
-            foreach ($fileList as $key => $file) {
-                $this->videoFiles[] = $file['video_file'];
+            if ($fileList !== null) {
+                foreach ($fileList as $key => $file) {
+                    $this->videoFiles[] = $file['video_file'];
+                }
             }
             $cmd      = $this->method;
+
+               Mediatag::debug( method_exists(self::$TestObj,$cmd));
             self::$TestObj->$cmd();
         }
     }

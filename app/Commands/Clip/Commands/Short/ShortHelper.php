@@ -62,13 +62,13 @@ trait ShortHelper
 
         // utmdd([$this->overwrite,$this->StartTime, $this->EndTime, $this->OutputFilename, $this->InputFile]);
         $exit = false;
-        foreach ($this->required as $variable) {
-            $value = $this->{$variable};
-            if ($value === null) {
-                Mediatag::$output->writeLn('<error> ' . $variable . '</> is not set ');
-                $exit = true;
-            }
-        }
+        // foreach ($this->required as $variable) {
+        //     $value = $this->{$variable};
+        //     if ($value === null) {
+        //         Mediatag::$output->writeLn('<error> ' . $variable . '</> is not set ');
+        //         $exit = true;
+        //     }
+        // }
 
         if ($exit == true) {
             exit('need values' . \PHP_EOL);
@@ -92,31 +92,13 @@ trait ShortHelper
             $this->progress->overwrite('Removing existing file');
         }
 
-        // utmdd($this->OutputFilename);
+        $marker['text'] = '';
+        $marker['start'] =  $this->StartTime;
+        $marker['end'] =  ($this->EndTime - $this->StartTime);
 
-        $ffmpeg           = FFMpeg::create(['timeout' => 36000]);
-        //    $this->progress->overwrite('New class');
-        $video  = $ffmpeg->open($this->InputFile);
-        // $this->progress->overwrite('Opening Video');
-        $format = new \FFMpeg\Format\Video\X264('aac', 'libx264');
-        $format->setInitialParameters(['-nostdin', '-hide_banner']);
+       $r= $this->ffmpegCreateClip($this->InputFile,  $marker,0);
 
-        $format->on('progress', function ($video, $format, $percentage) {
-            $this->progress->overwrite('<comment>' . $percentage . '% </>');
-            utmdump($percentage);
-
-        });
-
-        // $format->setKiloBitrate(1000);
-        $startTime = $this->StartTime;
-        $duration = ($this->EndTime - $this->StartTime);
-        $video->filters()->clip(
-            \FFMpeg\Coordinate\TimeCode::fromSeconds($startTime),
-            \FFMpeg\Coordinate\TimeCode::fromSeconds($duration),
-        );
-        // $this->progress->overwrite('Writing file');
-        $video->save($format, $this->OutputFilename);
-        // $this->progress->overwrite('Finished writing file');
+echo $r;
 
     }
 }

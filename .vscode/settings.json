@@ -6,8 +6,6 @@
         "**/tmp/**": true,
         "**/dist/**": true
     },
-    "extensions.autoCheckUpdates": false,
-    "extensions.autoUpdate": false,
     "search.followSymlinks": false,
     "files.useExperimentalFileWatcher": true,
     "settingsSync.ignoredSettings": [

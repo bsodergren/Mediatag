@@ -53,7 +53,7 @@ MediaLogger::$USE_DEBUG = true;
 // Debug::$AppRootDir  = __APP_HOME__.\DIRECTORY_SEPARATOR.'app';
 Debug::$AppTraceDir = __LOGFILE_DIR__;
 Debug::$PrettyLogs  = false;
-Debug::$RealTimeLog = true;
+Debug::$RealTimeLog = false;
 // Debug::$DefaultLogDir =
 new Utm(__LOGFILE_DIR__);
 

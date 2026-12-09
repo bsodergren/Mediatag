@@ -37,7 +37,7 @@ trait MediaFFmpeg
     public $barAdvance   = 50;
 
     // '-hide_banner', '-nostdin',
-    public $ffmpegArgs   = ['-y',  '-threads', '1']; // , '-loglevel', 'debug'];
+    public $ffmpegArgs   =[];// ['-y',  '-threads', '1']; // , '-loglevel', 'debug'];
 
     public $ffmpeg_log   = __LOGFILE_DIR__ . '/buffer/ffmpeg.log';
 
@@ -55,17 +55,26 @@ trait MediaFFmpeg
 
     public $videoInfo;
 
+    public static function mapToRange($value, $in_min, $in_max, $out_min, $out_max)
+    {
+        return round(($value - $in_min) * ($out_max - $out_min) / ($in_max - $in_min) + $out_min);
+    }
+
     public function FrameCountCallback($type, $buffer)
     {
         $buffer = MediatagExec::cleanBuffer($buffer);
 
         // MediaFile::file_append_file($this->ffmpeg_log, $buffer . PHP_EOL);
         if ($this->progress !== null) {
-            if (preg_match('/frame=\s([0-9.]+)/', $buffer, $output_array)) {
+            // Mediatag::$output->writeln($buffer);
+            // preg_match('/frame=([0-9.]+)/', $buffer, $output_array);
+            // utmdump($output_array);
+            if (preg_match('/frame=([0-9.]+)/', $buffer, $output_array)) {
                 $frame              = $output_array[1];
                 $adv                = $frame - $this->currentFrame;
+
                 $this->currentFrame = $frame;
-                $this->progress->advance($adv);
+                $this->progress->advance(self::mapToRange($adv, 0, $this->frames, 0, 100));
             }
         }
     }
@@ -84,6 +93,7 @@ trait MediaFFmpeg
         $buffer = MediatagExec::cleanBuffer($buffer);
         // MediaFile::file_append_file($this->ffmpeg_log, $buffer . PHP_EOL);
 
+        Mediatag::$output->writeln('<comment> ' . $buffer . '</comment>');
         if ($this->progress !== null) {
             $this->progress->advance();
         }
@@ -111,24 +121,25 @@ trait MediaFFmpeg
         // });
         // utmdd($process->getCommandLine());
 
-        if (Option::isTrue('output')) {
-            $cmd      = $process->getCommandLine();
-            $cmdArray = str_getcsv($cmd, ' ', "'");
-            unset($cmdArray[0]);
-            // $this->MergedName
-            foreach ($cmdArray as $k => $value) {
-                $cmdArray[$k] = "'" . $value . "'";
-            }
+        // if (Option::isTrue('output')) {
+        //     $cmd      = $process->getCommandLine();
+        //     $cmdArray = str_getcsv($cmd, ' ', "'");
+        //     unset($cmdArray[0]);
+        //     // $this->MergedName
+        //     foreach ($cmdArray as $k => $value) {
+        //         $cmdArray[$k] = "'" . $value . "'";
+        //     }
 
-            $obj      = new ScriptWriter(str_replace(' ', '_', $this->MergedName) . '.sh', __CURRENT_DIRECTORY__);
-            $obj->addCmd('ffmpeg', $cmdArray);
-            // utmdd($obj);
-            $obj->write();
+        //     $obj      = new ScriptWriter(str_replace(' ', '_', $this->MergedName) . '.sh', __CURRENT_DIRECTORY__);
+        //     $obj->addCmd('ffmpeg', $cmdArray);
+        //     // utmdd($obj);
+        //     $obj->write();
 
-            return true;
-        }
-        $this->commandLine= $process->getCommandLine();
-        // utmdump($this->commandLine);
+        //     return true;
+        // }
+
+        $this->commandLine = $process->getCommandLine();
+        utmdump($this->commandLine);
         $process->Run($callback);
 
         // $process->start();
@@ -209,15 +220,15 @@ trait MediaFFmpeg
                 break;
         }
 
-       $out= $this->ffmpegExec($cmdOptions, Callback::check([$this, 'Outputdebug']));
+        $out = $this->ffmpegExec($cmdOptions, Callback::check([$this, 'Outputdebug']));
 
 
         $dmg_dir      = str_replace('/XXX', '/XXX/dmg', $this->video_path);
         FileSystem::createDir($dmg_dir);
         FileSystem::rename($orig_file, $dmg_dir . '/' . $this->video_name);
-        if($out !== false){
+        if ($out !== false) {
             Mediatag::$output->writeln('<info>Repairing Video ' . $this->video_file . '</info>');
-        FileSystem::rename($new_tmp_file, $new_file);
+            FileSystem::rename($new_tmp_file, $new_file);
         }
 
         $this->write();
@@ -251,48 +262,40 @@ trait MediaFFmpeg
 
     public function ffmpegCreateClip($file, $marker, $idx)
     {
-        $videoFile     = $this->getClipFilename($file);
-        $outputFile    = str_replace('.mp4', '_clip-' . $marker['text'] . '-' . $idx . '.mp4', $videoFile);
-        FileSystem::createDir(\dirname($outputFile));
-
-        if (file_exists($outputFile)) {
-            // $rename = str_replace('.mp4', '_clip-' . $marker['text'] . '-' . $idx . '.mp4', $videoFile);
-            // (new SfSystem)->rename($outputFile, $rename, false);
-
-            // if (! Chooser::changes(' Overwrite File ' . basename($outputFile), 'overwrite', __LINE__)) {
-            return;
-            // }
+        $mediaInfo             = new MediaInfo();
+        $mediaInfoContainer    = $mediaInfo->getInfo($file);
+        foreach ($mediaInfoContainer->getVideos() as $video) {
+            if ($video->has('frame_rate')) {
+                $seconds = $this->timeCodetoSec($marker['end']);
+                $frames = ((int) $video->get('frame_rate')->getAbsoluteValue() * (int) $seconds);
+                $this->frames = $frames;
+                break;
+            }
         }
-        // $outputFile = str_replace('.mp4', '_clip-' . $marker['text'] . '-' . $idx . '.mp4', $videoFile);
 
-        // if (file_exists($outputFile)) {
-        //     //  $rename = str_replace('.mp4', '_clip-' . $marker['text'] . '-' . $idx . '.mp4', $videoFile);
-        //     // (new SfSystem)->rename($outputFile, $rename, false);
-        //     // if (! Chooser::changes(' Overwrite File ' . basename($outputFile), 'overwrite', __LINE__)) {
-        //     return;
-        //     // }
-        // }
 
         $cmdOptions    = [
-            '-v', 'debug',
-            '-ss', $marker['start'],
-            '-to', $marker['end'],
+            '-y',  '-progress', '-', '-nostats', '-loglevel', 'error',
+            '-ss', $this->videoDuration($marker['start']),
+            '-t', $this->videoDuration($marker['end']),
             '-i', $file,
-            '-vf', 'scale=1280:720:force_original_aspect_ratio=decrease',
-            '-c:a', 'copy',
+            '-c:v', 'libx264', '-c:a', 'aac',
+            $this->OutputFilename,
             // '-codec','copy',
-            $outputFile,
         ];
         $this->cmdline = $cmdOptions;
-        // utmdump($cmdOptions);
-        // $callback = Callback::check([$this, 'ProgressbarOutput']);
-        $this->progress->startIndicator('Clipping ' . $marker['text'] . ' at ' . $marker['start'] . ' to ' . $marker['end']);
 
-        $callback      = Callback::check([$this, 'Outputdebug']);
+        $max = self::mapToRange($this->frames, 0, $this->frames, 0, 100);
+        $this->progress = new MediaBar($max, 'one', 80);
+        MediaBar::addFormat('%current:4s%/%max:4s% -- [%bar%] -- %percent:3s%%');
+        $this->progress->setMsgFormat()->setMessage('All Files', 'message')->newbar();
+        $this->progress->start();
+
+        $callback      = Callback::check([$this, 'FrameCountCallback']);
 
         $this->ffmpegExec($cmdOptions, $callback);
         sleep(3);
-        $this->progress->finishIndicator('Finished ' . $marker['text']);
+        // $this->progress->finishIndicator('Finished ' . $marker['text']);
     }
 
     public function createCompilation($files, $ClipName, $name)
@@ -346,12 +349,12 @@ trait MediaFFmpeg
         // $cmdArray      = array_merge($cmd, [$ClipName]);
         // $this->cmdline = $cmdArray;
 
-        // $this->progress = new MediaBar($this->clipLength, 'one', 120);
-        // MediaBar::addFormat('%current:4s%/%max:4s% -- [%bar%] -- %percent:3s%%');
-        // // $this->progress->setMsgFormat()->setMessage("All Files",'message')->newbar();
-        // $this->progress->start();
-        // // $this->progress->startIndicator('Creating Compilation '.$name);
-        // $callback = Callback::check([$this, 'FrameCountCallback']);
+        $this->progress = new MediaBar($this->clipLength, 'one', 120);
+        MediaBar::addFormat('%current:4s%/%max:4s% -- [%bar%] -- %percent:3s%%');
+        $this->progress->setMsgFormat()->setMessage('All Files', 'message')->newbar();
+        $this->progress->start();
+        // $this->progress->startIndicator('Creating Compilation '.$name);
+        $callback = Callback::check([$this, 'FrameCountCallback']);
 
         // $this->ffmpegExec($cmdArray, $callback);
     }

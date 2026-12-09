@@ -67,6 +67,10 @@ trait Helper
 
     public function timeCodetoSec($time, $mod = 0)
     {
+        if (! str_contains($time, ':')) {
+
+            return $time;
+        }
         $pcs     = explode(':', $time);
         $seconds = 0;
         $minutes = 0;
@@ -76,9 +80,11 @@ trait Helper
         $seconds = $pcs[0];
         if (\array_key_exists(1, $pcs)) {
             $minutes = $pcs[1] * 60;
+
         }
         if (\array_key_exists(2, $pcs)) {
             $hours = $pcs[2] * 60 * 60;
+
         }
 
         $time    = ($seconds + $minutes + $hours);
@@ -90,8 +96,6 @@ trait Helper
     {
         $outputFile = str_replace(__LIBRARY__ . '/', '', $filename);
         $outputFile = str_replace('/XXX', '/XXX/Clips', $outputFile);
-        // Mediatag::$output->writeLn(dirname($outputFile));
-
         Filesystem::createDir(\dirname($outputFile));
         if ($level == 0) {
             return $outputFile;
@@ -294,7 +298,11 @@ trait Helper
 
     public function videoDuration($duration)
     {
-        // utminfo(func_get_args());
+
+         if (str_contains($duration, ':')) {
+
+            return $duration;
+        }
 
         $seconds = (int) round($duration);
         $secs    = $seconds % 60;

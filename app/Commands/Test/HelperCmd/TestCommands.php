@@ -7,7 +7,6 @@
 namespace Mediatag\Commands\Test\HelperCmd;
 
 use FFMpeg\FFMpeg;
-use Symfony\Component\Process\Process;
 use Exception;
 use Mediatag\Bundle\Dialog\Options\Common;
 use Mediatag\Bundle\Dialog\Widgets\Buildlist;
@@ -41,9 +40,14 @@ use UTMDbLib\VideoInfo\VideoInfo as LibVinfo;
 use Nette\Utils\FileSystem as NetteFile;
 use Mediatag\Commands\Test\HelperCmd\traits\jsonExporter;
 use Mediatag\Commands\Test\HelperCmd\traits\BackupVideos;
+use Amp\Pipeline\Pipeline;
+use Amp\Process\Process;
+use Amp\ByteStream;
 
 use function count;
 use function dirname;
+use function Amp\ByteStream\getStdout;
+    use Mediatag\Commands\Clip\Helper;
 
 use const __LIBRARY__;
 use const __PLEX_DOWNLOAD__;
@@ -54,19 +58,70 @@ use const PHP_URL_PATH;
 
 class TestCommands
 {
+    use BackupVideos;
+    use jsonExporter;
     use MediaFFmpeg;
     use ScriptWriterHelper;
-    use jsonExporter;
-    use BackupVideos;
+    use Helper;
 
+    private $CorruptedFiles =   __DATA_LISTS__ . '/corrupted_files.txt';
 
-    private $CorruptedFiles =   __DATA_LISTS__. '/corrupted_files.txt';
-
-    private $existingFiles = "/home/bjorn/ExistingStudioFiles.txt";
+    private $existingFiles = '/home/bjorn/ExistingStudioFiles.txt';
 
     private static $BAD_FILE = __PLEX_VAR_DIR__ . '/bad_files.txt';
 
+    public function testffmpeg()
+    {
+        $start = '00:01:00';
+        $duration = '00:00:30';
+        $ffmpeg = '/usr/bin/ffmpeg';
+        $ffprobe = '/usr/bin/ffprobe';
+        $source = '/media/Videos/Plex/XXX/Studios/Mom Lover/Moms Family Secrets/Single/momsfamilysecrets_my_stepmoms_huge_tits_have_healing_powers_1920.mp4';
+        $destination = '/media/Videos/Plex/XXX/Clips/Mom Lover/Moms Family Secrets/Single/momsfamilysecrets__Cumshot_0.mp4';
 
+        $marker['text'] = '__Cumshot_0';
+        $marker['start'] = $start;
+         $marker['end'] = $duration;
+ $this->ffmpegCreateClip($source, $marker, 2);
+
+exit;
+$command = \sprintf( "%s -v error -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 '%s'",
+ $ffprobe,
+            $source,);
+
+   $process = Process::start($command);
+        echo $process->getCommand() . PHP_EOL;
+
+ $stream = $process->getStderr();
+        while (null !== $chunk = $stream->read()) {
+            echo $chunk;
+
+        }
+        $exitCode = $process->join();
+        echo "Process exited with {$exitCode}.\n";
+
+exit();
+
+
+        $command = \sprintf( "%s -y -nostdin  -progress - -nostats -ss %s -i '%s' -t %s -c:v libx264 -c:a aac '%s'",
+            $ffmpeg,
+            $source,
+            $start,
+            $duration,
+            $destination,
+        );
+        $process = Process::start($command);
+        echo $process->getCommand() . PHP_EOL;
+
+        $stream = $process->getStderr();
+        while (null !== $chunk = $stream->read()) {
+            echo $chunk;
+
+        }
+        $exitCode = $process->join();
+        echo "Process exited with {$exitCode}.\n";
+
+    }
 
     private function copyWithProgress($source, $destination, $chunkSize = 1048576) // 1 MB chunks
     {
@@ -369,7 +424,7 @@ class TestCommands
     //     FileSystem::rename($dirPath, $movedDir);
     // }
 
- private function arraySearch($array, $search)
+    private function arraySearch($array, $search)
     {
         foreach ($array as $key => $value) {
             if (str_contains($value, $search)) {
@@ -384,16 +439,16 @@ class TestCommands
     {
 
 
-        $lines  =  FileSystem::readLines($this->existingFiles,true);
+        $lines  =  FileSystem::readLines($this->existingFiles, true);
         foreach ($lines as $lineNum => $line) {
             $tline =  trim(preg_replace('/[\x00-\x1F\x7F]/', '', $line));
             if ($tline !== '') {
-                 $existingFiles[] = $tline;
-//                $existingFiles[] = preg_replace('/(_[0-9]{1,4}.*\.mp4)/', '', $tline);
+                $existingFiles[] = $tline;
+                //                $existingFiles[] = preg_replace('/(_[0-9]{1,4}.*\.mp4)/', '', $tline);
             }
-}
-unset($existingFiles[0]);
-    //    utmdd($existingFiles);
+        }
+        unset($existingFiles[0]);
+        //    utmdd($existingFiles);
 
         $fileArray = [];
         $dups = [];
@@ -405,33 +460,33 @@ unset($existingFiles[0]);
             // $key = basename( ".info.json");
             $search  = preg_replace('/(_[0-9]{1,4}.*\.mp4)/', '', $file->getFilename());
 
-            if($existingFile = $this->arraySearch($existingFiles, $search))  {
+            if ($existingFile = $this->arraySearch($existingFiles, $search)) {
 
-utmdump([$existingFile, $file->getFilename(), $existingFiles[$existingFile]]);
-                $currentFile = $existingFiles[$existingFile]    ;
-
-
-    $winPath = str_replace('/media/Videos/Plex/XXX/Studios/', 'D:\\Plex\\Studios\\', $file->getRealPath());
-    $winPath = str_replace('/', '\\', $winPath);
-                $mvFile[] = 'RenameStudioFile -Old "D:\\Plex\\Videos\\'.$currentFile.'" -New "'.$winPath.'"';
+                utmdump([$existingFile, $file->getFilename(), $existingFiles[$existingFile]]);
+                $currentFile = $existingFiles[$existingFile];
 
 
-//                $file->getRealPath();
+                $winPath = str_replace('/media/Videos/Plex/XXX/Studios/', 'D:\\Plex\\Studios\\', $file->getRealPath());
+                $winPath = str_replace('/', '\\', $winPath);
+                $mvFile[] = 'RenameStudioFile -Old "D:\\Plex\\Videos\\' . $currentFile . '" -New "' . $winPath . '"';
+
+
+                //                $file->getRealPath();
                 // utmdd(['filename' => $file->getFilename()]);
                 continue;
             }
             $totalSize += $file->getSize();
-            if($totalSize > (1643704144*1024)) {
+            if ($totalSize > (1643704144 * 1024)) {
                 // break;
             }
             $fileArray[] = $file->getRealPath();
 
 
         }
-        $string = implode(PHP_EOL, $mvFile);
+        $string = implode(\PHP_EOL, $mvFile);
         file_put_contents('/home/bjorn/RenameStudioFile.ps1', $string);
 
-//  utmdd($string);
+        //  utmdd($string);
     }
 
 
@@ -1257,14 +1312,14 @@ utmdump([$existingFile, $file->getFilename(), $existingFiles[$existingFile]]);
 
             FileSystem::createDir($dmg_dir);
             // FileSystem::rename($file, $dmg_dir . '/' . basename($file));
-            $dmgFile = str_replace(__PLEX_HOME__.'/'.__LIBRARY__.'/','',$file);
+            $dmgFile = str_replace(__PLEX_HOME__ . '/' . \__LIBRARY__ . '/', '', $file);
             $depth = 1;
-            if(__LIBRARY__ == 'Pornhub'){
+            if (\__LIBRARY__ == 'Pornhub') {
                 $depth = 2;
             }
-            $network = str_replace(" ","",Strings::before($dmgFile, '/', $depth));
-            $dmgTextFile = __DATA_LISTS__ . "/".__LIBRARY__."-".$network.".txt";
-            file_put_contents($dmgTextFile , $dmgFile . PHP_EOL, FILE_APPEND);
+            $network = str_replace(' ', '', Strings::before($dmgFile, '/', $depth));
+            $dmgTextFile = __DATA_LISTS__ . '/' . \__LIBRARY__ . '-' . $network . '.txt';
+            file_put_contents($dmgTextFile, $dmgFile . \PHP_EOL, \FILE_APPEND);
             // Mediatag::$Console->writeln('<error>' . $process->getErrorOutput() . '</>');
         } else {
             Mediatag::$Console->writeln('<info>File is valid: ' . $file . '</>');
