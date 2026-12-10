@@ -37,7 +37,7 @@ trait MediaFFmpeg
     public $barAdvance   = 50;
 
     // '-hide_banner', '-nostdin',
-    public $ffmpegArgs   = ['-threads', '8']; // , '-loglevel', 'debug'];
+    public $ffmpegArgs   = [];//'-threads', '8']; // , '-loglevel', 'debug'];
 
     public $ffmpeg_log   = __LOGFILE_DIR__ . '/buffer/ffmpeg.log';
 
