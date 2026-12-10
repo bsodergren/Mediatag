@@ -37,7 +37,7 @@ trait MediaFFmpeg
     public $barAdvance   = 50;
 
     // '-hide_banner', '-nostdin',
-    public $ffmpegArgs   =[];// ['-y',  '-threads', '1']; // , '-loglevel', 'debug'];
+    public $ffmpegArgs   = ['-threads', '8']; // , '-loglevel', 'debug'];
 
     public $ffmpeg_log   = __LOGFILE_DIR__ . '/buffer/ffmpeg.log';
 
@@ -54,6 +54,7 @@ trait MediaFFmpeg
     public $clipLength;
 
     public $videoInfo;
+    public $frames;
 
     public static function mapToRange($value, $in_min, $in_max, $out_min, $out_max)
     {
@@ -66,6 +67,7 @@ trait MediaFFmpeg
 
         // MediaFile::file_append_file($this->ffmpeg_log, $buffer . PHP_EOL);
         if ($this->progress !== null) {
+            // utmdump(['FrameCountCallback' => $buffer]);
             // Mediatag::$output->writeln($buffer);
             // preg_match('/frame=([0-9.]+)/', $buffer, $output_array);
             // utmdump($output_array);

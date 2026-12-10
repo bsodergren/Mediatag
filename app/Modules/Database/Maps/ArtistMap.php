@@ -31,10 +31,31 @@ trait ArtistMap
         $this->query($query);
     }
 
+    public function getArtistMatch($name)
+    {
+        $name = str_replace('_', ' ', $name);
+        $key = strtolower($name);
+        $query = 'SELECT * FROM ' . __MYSQL_ARTISTS__ . ' WHERE name = "' . $key . '"  order by name';
+        //   $query = 'SELECT name FROM '.__MYSQL_ARTISTS__.' WHERE hide = 0';
+        $res   = $this->queryOne($query);
+        if(is_null($res))
+        {
+            return null;
+        }
+        if($res['replacement'] != ""){
+
+            return $res['replacement'];
+        }
+
+            return ucwords($name);
+
+
+    }
+
     public function getArtistMap()
     {
         // utminfo(func_get_args());
-        $query = 'SELECT name,replacement FROM ' . __MYSQL_ARTISTS__ . ' WHERE hide = 0 order by name';
+        $query = 'SELECT * FROM ' . __MYSQL_ARTISTS__ . ' WHERE hide = 0 order by name';
         //   $query = 'SELECT name FROM '.__MYSQL_ARTISTS__.' WHERE hide = 0';
         $res   = $this->query($query);
         foreach ($res as $k => $val) {
@@ -54,6 +75,7 @@ trait ArtistMap
         foreach ($res as $k => $val) {
             $namesArray[] = $val['name'];
         }
+
         return $namesArray;
     }
 }

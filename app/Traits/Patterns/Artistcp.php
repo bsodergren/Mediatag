@@ -7,6 +7,7 @@
 namespace Mediatag\Traits\Patterns;
 
 use Mediatag\Utilities\MediaArray;
+use Mediatag\Modules\Database\Storage;
 
 use function array_key_exists;
 use function count;
@@ -152,6 +153,7 @@ trait Artistcp
                 $namesArray[] = $aName;
             }
         }
+        // $titleNames     = Storage::$DB->getArtistMatch($this->getTitle());
         $titleNames     = MediaArray::matchArtist(ARTIST_MAP, $this->getTitle());
 
         if ($titleNames !== null) {
