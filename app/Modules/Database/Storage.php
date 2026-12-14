@@ -315,7 +315,7 @@ class Storage
         // $id = $this->mysqllib->insert($table, $data);
 
         $id = $this->mysqllib->update($table, $data);
-        // UtmDd($this->mysqllib->getLastQuery());
+        UtmDd($this->mysqllib->getLastQuery());
         if (! $id) {
             $this->video_string = ['insert failed: ' . $this->mysqllib->getLastQuery()];
 

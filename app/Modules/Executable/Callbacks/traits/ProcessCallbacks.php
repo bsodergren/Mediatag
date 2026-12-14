@@ -28,6 +28,7 @@ trait ProcessCallbacks
         //  $buffer = MediatagExec::cleanBuffer($buffer);
         if ($type === Process::ERR) {
             $this->errors .= $buffer;
+            utmdd($buffer);
         } else {
             $this->getMetaValueFromBuffer($buffer);
         }
@@ -37,7 +38,7 @@ trait ProcessCallbacks
     public function WriteMetaOutput($type, $buffer)
     {
         $buffer = MediatagExec::cleanBuffer($buffer);
-        // MediaFile::file_append_file(__LOGFILE_DIR__ . '/metadata_' . $this->video_key . '.log', $buffer . PHP_EOL);
+        MediaFile::file_append_file(__LOGFILE_DIR__ . '/metadata_' . $this->video_key . '.log','type:'.$type." ". $buffer . PHP_EOL);
 
         if ($type === Process::ERR) {
             $this->errors .= $buffer;

@@ -209,7 +209,7 @@ class MediatagExec
             // $process->mustRun($callback);
             $process->wait($callback);
         } catch (ProcessSignaledException $exception) {
-            // echo $exception->getMessage();
+            echo $exception->getMessage();
             $this->errors = $exception->getMessage();
         }
 

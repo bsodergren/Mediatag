@@ -268,9 +268,14 @@ class Patterns extends TagBuilder
      */
     public function getKeyword() {}
 
-    public function getseason() {}
+    public function getseason() {
+                // utmdd($this);
 
-    public function getEpisode() {}
+    }
+
+    public function getEpisode() {
+        // utmdd($this);
+    }
 
     /**
      * getFilename.

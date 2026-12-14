@@ -7,7 +7,7 @@
 namespace Mediatag\Traits;
 
 use Mediatag\Core\Mediatag;
-use  Mediatag\Modules\Metatags\Artist;
+use Mediatag\Modules\Metatags\Artist;
 use Mediatag\Modules\Database\Storage;
 use Mediatag\Modules\Metatags\Genre;
 use Mediatag\Modules\Metatags\Keyword;
@@ -18,6 +18,7 @@ use Mediatag\Modules\TagBuilder\TagBuilder;
 use Mediatag\Utilities\MediaArray;
 use Symfony\Component\Filesystem\Filesystem;
 use UTM\Bundle\Monolog\UTMLog;
+use UTM\Utilities\Debug\Debug;
 
 use function array_key_exists;
 use function array_slice;
@@ -47,17 +48,22 @@ trait MetaTags
         $method = 'clean' . ucfirst($tag);
         // utmdump($tag, $method, $text);
         $out    = trim($this->{$method}($text));
+
         return $out;
     }
 
     public function cleanEpisode($text)
     {
-        $text = str_replace("E", "", $text);
+        $text = str_replace('E', '', $text);
+
         return $text;
     }
-        public function cleanSeason($text)
+
+    public function cleanSeason($text)
     {
-        $text = str_replace("S", "", $text);
+        $text = str_replace('S', '', $text);
+        // utmdd(['cleanSeason', $text]);
+
         return $text;
     }
 
@@ -68,6 +74,7 @@ trait MetaTags
 
     public function cleanScene($text)
     {
+
         return $text;
     }
 
@@ -79,8 +86,8 @@ trait MetaTags
     public function cleanArtist($text)
     {
         // utminfo(func_get_args());
- return Artist::clean($text);
-//        return $text;
+        return Artist::clean($text);
+        //        return $text;
     }
 
     public function cleanKeyword($text)
@@ -93,14 +100,15 @@ trait MetaTags
     {
         // utminfo(func_get_args());
 
-        if(array_key_exists('network', $this->tag_array)) {
-            $text = str_replace($this->tag_array['network'] . " - ", "", $text);
+        if (\array_key_exists('network', $this->tag_array)) {
+            $text = str_replace($this->tag_array['network'] . ' - ', '', $text);
         }
         // $text = str_replace($this->tag_array['network'] . " - ", "", $text);
-        //utmdump('"'.$text.'"');
+        // utmdump('"'.$text.'"');
         $text = preg_replace('/( \- [S0-9:]+[e0-9]+)$/', '', $text);
+
         // utmdd([__FILE__, __METHOD__, __LINE__]);
-// utmdd($this->tag_array,$text);
+        // utmdd($this->tag_array,$text);
         return Title::clean($text);
     }
 
@@ -117,7 +125,7 @@ trait MetaTags
         $arr          = [];
 
         Mediatag::notice('Clean Studio {studio}', ['studio' => $text]);
-        if (is_array($text)) {
+        if (\is_array($text)) {
             $array = $text;
         } else {
             $array = explode('/', $text);
@@ -136,31 +144,32 @@ trait MetaTags
 
         $studio_dir   = (new Filesystem())->makePathRelative($this->videoData['video_path'], __PLEX_HOME__ . '/' . __LIBRARY__);
         $studio_array = explode('/', $studio_dir);
-//   utmdump($studio_dir);
+        //   utmdump($studio_dir);
         $key_network = '';
         $key_studio = '';
-        if (array_key_exists(3, $studio_array)) {
-            if($studio_array[1] != $studio_array[0]) {
-            $key_studio = $studio_array[1];
+        if (\array_key_exists(3, $studio_array)) {
+            if ($studio_array[1] != $studio_array[0]) {
+                $key_studio = $studio_array[1];
             } else {
-                $key_network = '/'. $studio_array[0] ;
+                $key_network = '/' . $studio_array[0];
             }
         } else {
             $key_studio = $studio_array[0];
         }
-//   utmdump($key_studio);
+        //   utmdump($key_studio);
         if (isset(fileReader::$PatternClass)) {
             $studio_str = fileReader::$PatternClassObj->getStudio();
             // utmdump(['Studio from pattern' => $studio_str]);
-            $studio_str = trim($key_studio . '/' . $studio_str. $key_network, '/');
+            $studio_str = trim($key_studio . '/' . $studio_str . $key_network, '/');
             $arr        = explode('/', $studio_str);
             $arr        = MediaArray::array_iunique($arr);
 
 
         }
+
         // utmdump(['Clean Studio' => ['Input' => $text, 'Studio Array' => $arr,
         // 'Studio Dir'                    => $studio_dir, 'Studio Array 2' => $studio_array]]);
-//   utmdump($arr);
+        //   utmdump($arr);
         return implode('/', $arr);
     }
 
@@ -168,7 +177,7 @@ trait MetaTags
     {
         // utminfo(func_get_args());
         $arr   = [];
-        if (is_array($genre)) {
+        if (\is_array($genre)) {
             $array = $genre;
         } else {
             $array = explode(',', $genre);
@@ -201,15 +210,15 @@ trait MetaTags
             $second = '';
         }
 
-        if (count(JsonReader::$HasField) > 0) {
+        if (\count(JsonReader::$HasField) > 0) {
             // utmdump(JsonReader::$HasField);
             // utmdump('Tag ' . $tag . ' exist in json');
-            if (array_key_exists($tag, JsonReader::$HasField)) {
+            if (\array_key_exists($tag, JsonReader::$HasField)) {
                 // utmdump('Tag ' . $tag . ' does exist');
                 // utmdump(self::$dontCombine);
                 // utmdump('Dont Combine Tag ' . $tag);
 
-                if (array_key_exists($tag, self::$dontCombine)) {
+                if (\array_key_exists($tag, self::$dontCombine)) {
                     // utmdump('Not Combining Tag ' . $tag);
                     // utmdd([$tag, $first, $second]);
                     if ($second != '') {
@@ -356,25 +365,25 @@ trait MetaTags
     {
         // utminfo(func_get_args());
 
-        if (is_object($obj)) {
+        if (\is_object($obj)) {
             self::$Videokey = $obj;
         }
 
         // utmdd('genre', __FUNCTION__, ['Tag' => $tag_array, 'Tag2' => $tag_array2, 'Priority' => $priority]);
 
         foreach ($tag_array as $tag => $value) {
-            if (array_key_exists($tag, $tag_array2)) {
+            if (\array_key_exists($tag, $tag_array2)) {
                 $value2 = self::mergeTag($tag, $value, $tag_array2[$tag], $priority);
                 $value  = $value2;
                 unset($tag_array2[$tag]);
             }
 
             $tagArray[$tag] = self::clean($value, $tag);
-            //$tagArray[$tag] = $value;
+            // $tagArray[$tag] = $value;
         }
-        //
+
         foreach ($tag_array2 as $tag => $value) {
-            if (! is_null($value)) {
+            if ($value !== null) {
                 $tagArray[$tag] = self::clean($value, $tag);
             }
         }
@@ -486,14 +495,14 @@ trait MetaTags
         //     // self::dumpTag('genre', __FUNCTION__ . ':' . __LINE__, $arr);
         // }
 
-        $max       = count($arr);
+        $max       = \count($arr);
 
         while ($total < 255) {
-            if (! array_key_exists($i, $arr)) {
+            if (! \array_key_exists($i, $arr)) {
                 break;
             }
 
-            $total = strlen($arr[$i]) + $total + 1;
+            $total = \strlen($arr[$i]) + $total + 1;
             $i++;
             if ($i == $max) {
                 break;
@@ -503,7 +512,7 @@ trait MetaTags
         if ($total > 255) {
             $i--;
         }
-        $new_arr   = array_slice($arr, 0, $i);
+        $new_arr   = \array_slice($arr, 0, $i);
         // utmdd('genre', __FUNCTION__ . ':' . __LINE__, ['new' => $new_arr, 'old' => $arr]);
 
         $string    = implode($delim, $arr);

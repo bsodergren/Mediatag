@@ -305,15 +305,18 @@ class Reader extends TagReader
 
             if ($tag == 'artist') {
                 //  $this->matchArtist($this->json_array['cast']);
+
                 if (! isset($this->tag_array['artist'])) {
                     $this->titleArtist();
                 }
-                $artistArray = explode(',', $this->tag_array['artist']);
-                foreach ($artistArray as $key => $rep) {
-                    $ArtistValue[] = $this->matchArtist($rep);
+                if (\array_key_exists('artist', $this->tag_array)) {
+                    $artistArray = explode(',', $this->tag_array['artist']);
+                    foreach ($artistArray as $key => $rep) {
+                        $ArtistValue[] = $this->matchArtist($rep);
 
+                    }
+                    $this->tag_array['artist']  = implode(', ', $ArtistValue);
                 }
-                $this->tag_array['artist']  = implode(', ', $ArtistValue);
 
             }
         }

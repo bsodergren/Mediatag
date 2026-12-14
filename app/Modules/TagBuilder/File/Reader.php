@@ -75,7 +75,7 @@ class Reader extends TagReader
         $studioName      = $this->getStudioClass($this->studio);
 
 
-        $this->getnetwork();
+        $this->getClassNetwork();
 
         $networkName     = $this->getStudioClass($this->network);
         $studioClass     = $classPath . $this->video_library . $networkName . $studioName;
@@ -181,12 +181,13 @@ class Reader extends TagReader
     public function __call($method, $arg)
     {
         // utminfo(func_get_args());
-
+        // utmdump(['method' => $method]);
         $getMethod = 'get' . ucfirst($method);
         Mediatag::notice("__call method =>'{method}' ", ['method' => $getMethod]);
+
         if (method_exists($this, $getMethod)) {
+
             $this->tag_array[$method] = $this->{$getMethod}();
-            // utmdump([$this->tag_array, $method]);
         } else {
             if ($this->PatternObject !== null) {
                 if (method_exists($this->PatternObject, $getMethod)) {
@@ -202,7 +203,7 @@ class Reader extends TagReader
         return null;
     }
 
-    public function getNetwork()
+    public function getClassNetwork()
     {
         // utminfo(func_get_args());
 
@@ -247,8 +248,8 @@ class Reader extends TagReader
         // utminfo(func_get_args());
         if ($this->studio === null) {
             if (File::isPornhubfile($this->video_file) == false) {
-                //  utmdd('Not PH File', $this->video_file,$this->video_key);
                 $this->notPhFile();
+
             }
 
             if (File::isPornhubfile($this->video_file) == true) {
@@ -256,7 +257,7 @@ class Reader extends TagReader
                 $this->isPhFile();
             }
         }
-
+// utmdd($this->studio,$this->genre);
         return $this->studio;
     }
 
@@ -265,8 +266,8 @@ class Reader extends TagReader
         // utminfo(func_get_args());
 
         $genre = '';
-        if ($this->genre === null) {
-            $res      = $this->getFileTag('genre');
+        if ($this->genre === null  || $this->genre == "") {
+            $res      = $this->getFileTag('Genre');
             $filename = \dirname($this->video_file);
 
             $success  = preg_match(__GENRE_REGEX__, $filename, $matches);
@@ -283,7 +284,7 @@ class Reader extends TagReader
     {
         // utminfo(func_get_args());
         if ($this->title === null) {
-            $res = $this->getFileTag('title');
+            $res = $this->getFileTag('Title');
             if ($res !== false) {
                 $this->title = $res;
 
@@ -309,6 +310,7 @@ class Reader extends TagReader
     {
         // utminfo(func_get_args());
         $res = $this->getFileTag('episode');
+        // utmdd([__METHOD__,$res]);
         if ($res === false) {
             return null;
         }
@@ -347,9 +349,9 @@ class Reader extends TagReader
         if ($this->PatternObject !== null) {
             // utmdump([get_class($this->PatternObject), $method]);
             $result = $this->PatternObject->{$method}();
-            $use    = 1;
-            //  } else {
-            //     $result =  $this->{$method}();
+            // $use    = 1;
+             } else {
+                $result =  $this->{$method}();
         }
 
         return $result;

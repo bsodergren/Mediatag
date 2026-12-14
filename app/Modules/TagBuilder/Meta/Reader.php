@@ -66,7 +66,6 @@ class Reader extends TagReader
         $read->taglist = $this->taglist;
 
         $video_info    = $read->read();
-        // utmdd($video_info[$this->video_key]['metatags']);
         // if (count($video_info[$this->video_key]['metatags']) > 0) {
         //     MediaCache::put($key, $video_info);
         // }

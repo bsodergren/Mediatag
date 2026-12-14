@@ -16,10 +16,28 @@ use function count;
 
 trait StudioReader
 {
-    private function studioParse()
+
+
+
+public function getGenres()
+    {
+        // utminfo(func_get_args());
+
+        if ($this->genre == '' || is_null($this->genre)) {
+            $filename = $this->video_file;
+
+            $success  = preg_match(__GENRE_REGEX__, $filename, $matches);
+            if ($success == true) {
+                $this->genre = $matches[1];
+            }
+        }
+
+        return $this->genre;
+    }    private function studioParse()
     {
         $studio_dir   = (new Filesystem())->makePathRelative($this->video_path, __PLEX_HOME__ . '/' . __LIBRARY__);
-        $studio_dir   = str_replace('/' . $this->getGenre() . '/', '', $studio_dir);
+        $studio_dir   = str_replace('/' . $this->getGenres() . '/', '', $studio_dir);
+
         $studio_dir = rtrim($studio_dir, '/');
         $arr          = explode('/', $studio_dir);
 
@@ -71,9 +89,8 @@ trait StudioReader
     private function notPhFile()
     {
         $json         = new jsonReader($this->videoData);
-
+// utmdd(__METHOD__);
         $return       = $json->studio();
-
         if (\count($return) > 0) {
             if (\array_key_exists('studio', $return)) {
                 $this->studio = $return['studio'];

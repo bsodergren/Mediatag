@@ -197,8 +197,12 @@ class TagReader
 
         if (\is_array($this->videoData)) {
             if (\array_key_exists('video_name', $this->videoData)) {
-                $this->Episode();
-                $this->Season();
+//  utmdd(  $this->tag_array);
+                // $this->Episode();
+                // $this->Season();
+                //  $this->Scene();
+
+
                 // $tvParams = MetaEntities::CheckForTvParams($this->videoData['video_name']);
                 // if (is_array($tvParams)) {
                 //     foreach ($tvParams as $tag => $valure) {
@@ -208,7 +212,7 @@ class TagReader
             }
         }
 
-        Mediatag::notice("Metatag '{value}'", ['value' => $this->tag_array]);
+        // Mediatag::notice("Metatag '{value}'", ['value' =>]);
 
         return $this->tag_array;
     }

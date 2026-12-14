@@ -19,7 +19,7 @@ class MetaEntities
 
     public static $value;
 
-    private static $ClassObj     = null;
+    private static $ClassObj;
 
     private static $ClassUsePath = '\\Mediatag\\Entities\\Tags\\';
 
@@ -27,7 +27,7 @@ class MetaEntities
 
     public $meta_tags            = [];
 
-    private static $ApOption     = null;
+    private static $ApOption;
 
     public function __construct($tagName = null, $value = null)
     {
@@ -79,11 +79,11 @@ class MetaEntities
     public static function CreateCmdOption($tagName, $value)
     {
         self::getEntityClass($tagName, $value);
-        if (is_null(self::$ClassObj)) {
+        if (self::$ClassObj === null) {
             return null;
         }
 
-        return call_user_func([self::$ClassObj, 'GenerateOption']);
+        return \call_user_func([self::$ClassObj, 'GenerateOption']);
 
         // utmdd($options);
     }
@@ -91,15 +91,15 @@ class MetaEntities
     public static function CheckForTvParams($file)
     {
         $params = [];
-        if (! is_null($file)) {
+        if ($file !== null) {
             $scene = Scene::isScene($file);
-            if (count($scene) > 0) {
+            if (\count($scene) > 0) {
                 $episode = Episode::isEpisode($file);
-                if (count($episode) < 1) {
+                if (\count($episode) < 1) {
                     $episode = ['episode' => 1];
                 }
                 $season = Season::isSeason($file);
-                if (count($season) < 1) {
+                if (\count($season) < 1) {
                     $season = ['season' => 1];
                 }
                 $Movie   = Movie::isMovie($file);
@@ -112,7 +112,7 @@ class MetaEntities
                 $params = [];
             }
         }
-        if (count($params) == 0) {
+        if (\count($params) == 0) {
             return null;
         }
         // utmdump($params);

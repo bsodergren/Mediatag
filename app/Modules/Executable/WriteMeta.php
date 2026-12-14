@@ -138,7 +138,6 @@ class WriteMeta extends MediatagExec
                 unset($videoData[$this->video_key]['updateTags']);
                 unset($videoData[$this->video_key]['video_key']);
 
-                // utmdd($videoData);
 
                 $this->addOptionArg('--overWrite');
                 MediaCache::put($this->video_key, $videoData);

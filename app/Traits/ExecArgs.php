@@ -30,6 +30,7 @@ trait ExecArgs
         // utminfo(func_get_args());
 
         $options = MetaEntities::CreateCmdOption($meta_tag, $meta_value);
+        // utmdump($options);
         foreach ($options as $arg) {
             $this->addOptionArg($arg);
         }

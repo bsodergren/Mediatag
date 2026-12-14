@@ -25,4 +25,7 @@ trait Genre
 
         return $this->genre;
     }
+
+
+
 }
