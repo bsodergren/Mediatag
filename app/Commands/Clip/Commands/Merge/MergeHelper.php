@@ -61,7 +61,7 @@ trait MergeHelper
     {
         $playlist      = Option::getValue('playlistid', true);
         $name          = Option::getValue('name', true);
-        // utmdd($playlist,$name);
+// utmdd($playlist,$name);
         $filelistArray = $this->getPlaylistVideosfromId($playlist);
 
         if (null === $name) {
@@ -72,7 +72,7 @@ trait MergeHelper
         foreach ($filelistArray as $file) {
             $filelist[] = $file['file_name'];
         }
-
+// utmdd($filelist,$name);
         $this->createCompilation($filelist, $ClipName, $name);
     }
 

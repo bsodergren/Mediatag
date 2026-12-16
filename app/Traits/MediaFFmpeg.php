@@ -37,7 +37,7 @@ trait MediaFFmpeg
     public $barAdvance   = 50;
 
     // '-hide_banner', '-nostdin',
-    public $ffmpegArgs   = [];//'-threads', '8']; // , '-loglevel', 'debug'];
+    public $ffmpegArgs   = []; // '-threads', '8']; // , '-loglevel', 'debug'];
 
     public $ffmpeg_log   = __LOGFILE_DIR__ . '/buffer/ffmpeg.log';
 
@@ -54,6 +54,7 @@ trait MediaFFmpeg
     public $clipLength;
 
     public $videoInfo;
+
     public $frames;
 
     public static function mapToRange($value, $in_min, $in_max, $out_min, $out_max)
@@ -141,7 +142,7 @@ trait MediaFFmpeg
         // }
 
         $this->commandLine = $process->getCommandLine();
-        utmdump($this->commandLine);
+        // utmdd($this->commandLine);
         $process->Run($callback);
 
         // $process->start();
@@ -307,12 +308,11 @@ trait MediaFFmpeg
         $this->MergedName = $name;
         $this->clipName   = $ClipName;
 
-        // utmdump($files, $ClipName, $name, $duration, $type);
         $fileCount        = \count($files);
         Mediatag::$output->writeln('<info>Merging ' . $fileCount . ' files</info>');
         Mediatag::$output->writeln('<info>Info compilation called  ' . $name . ' </info>');
 
-        $ffmpeg           = FFMpeg::create(['timeout' => 3600], Mediatag::$log);
+        $ffmpeg           = FFMpeg::create(['timeout' => 64000], Mediatag::$log);
 
         // $advancedMedia = $ffmpeg->openAdvanced($files);
 
@@ -332,6 +332,7 @@ trait MediaFFmpeg
 
         $video            = $ffmpeg->open($files[0]);
         $format           = new X264();
+        $format->setAdditionalParameters(['-y', '-nostats', '-loglevel', 'error','-threads','2']);
         // $format->setAudioCodec("libmp3lame");
 
         $format->on('progress', function ($video, $format, $percentage) {
@@ -343,13 +344,27 @@ trait MediaFFmpeg
         $video->concat($files)->saveFromDifferentCodecs($format, $ClipName);
         Mediatag::$Display->BarSection2->writeln('<comment>Finished</>');
 
-        // $cmd = $this->generateFfmpegCommand($files, $type, $duration);
+    }
+
+    public function cccreateCompilation($files, $ClipName, $name)
+    {
+        $duration         = Option::getValue('dur', true, 3);
+        $type             = Option::getValue('type');
+        $this->MergedName = $name;
+        $this->clipName   = $ClipName;
+
+        $fileCount        = \count($files);
+        Mediatag::$output->writeln('<info>Merging ' . $fileCount . ' files</info>');
+        Mediatag::$output->writeln('<info>Info compilation called  ' . $name . ' </info>');
+
+
+        $cmd = $this->generateFfmpegCommand($files, $type, $duration);
 
         // if ($cmd === true) {
         //     return true;
         // }
-        // $cmdArray      = array_merge($cmd, [$ClipName]);
-        // $this->cmdline = $cmdArray;
+        $cmdArray      = array_merge($cmd, [$ClipName]);
+        $this->cmdline = $cmdArray;
 
         $this->progress = new MediaBar($this->clipLength, 'one', 120);
         MediaBar::addFormat('%current:4s%/%max:4s% -- [%bar%] -- %percent:3s%%');
@@ -358,7 +373,7 @@ trait MediaFFmpeg
         // $this->progress->startIndicator('Creating Compilation '.$name);
         $callback = Callback::check([$this, 'FrameCountCallback']);
 
-        // $this->ffmpegExec($cmdArray, $callback);
+        $this->ffmpegExec($cmdArray, $callback);
     }
 
     public function _createCompilation($files, $ClipName, $name)

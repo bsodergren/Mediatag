@@ -9,7 +9,7 @@ source "${__INC_LIB_DIR}/header.sh"
 BIN_DIR="/home/bjorn/scripts/Mediatag/bin/"
 
 # Configuration
-WATCH_DIR="/media/Videos/Plex/XXX/Studios" # Directory to monitor (relative or absolute path)
+WATCH_DIR="/media/Videos/Plex/XXX/Clips" # Directory to monitor (relative or absolute path)
 BIN_DIR="/home/bjorn/scripts/Mediatag/bin/"
 
 MEDIADB_CMD="${BIN_DIR}mediadb"         # Path to the media database command
@@ -20,7 +20,7 @@ OPTIONS=""
 
 PrevEvent=""
 MovedFile="NO"
-TEST="YES"
+TEST="NO"
 PreviousFilename=""
 DEBUG="YES"
 COLOR_OUTPUT="YES"

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Command like Metatag writer for video files.
  */
@@ -15,12 +16,6 @@ class DpTheWifeWithMe extends AdultMobile
 
     public $regex           = [
         'dpthewifewithme' => [
-            'artist' => [
-                'pattern'             => '/([a-zA-Z]{1,})[_-]([sSeE_0-9]{1,})_([a-zA-Z_]{1,})_([0-9p]{0,5}_?.*)/i',
-                'delim'               => '_',
-                'match'               => 3,
-                'artistFirstNameOnly' => false,
-            ],
             'episode'  => [
                 'pattern' => '/[a-zA-Z-]+([\d]{0,2})-scene-([\d]{0,2})/i',
                 // 'pattern' => '/(([a-zA-Z0-9]+))\_s[0-9]{2,3}\_(.*)\_[0-9]{1,4}.*/i',
@@ -36,30 +31,32 @@ class DpTheWifeWithMe extends AdultMobile
         ],
     ];
 
+    private function parseFileForDVDParams($type)
+    {
+        $value = null;
+        $regex =  $this->getKeyValue($type, 'pattern');
+        $matchIdx =  $this->getKeyValue($type, 'match');
+        if (preg_match($regex, basename($this->video_file), $output_array)) {
+            $value = $output_array[$matchIdx];
+            if ($value == '' || $value === null) {
+                $value = '1';
+            }
+            $value = ltrim($value, ' 0');
+        }
+
+        return $value;
+
+    }
+
     public function getepisode()
     {
-        $regex =  $this->getKeyValue('episode', 'pattern');
-        $matchIdx =  $this->getKeyValue('episode', 'match');
-        $success = preg_match($regex, basename($this->video_file), $output_array);
-        $episode = $output_array[$matchIdx];
-        if ($episode == '') {
-            $episode = '01';        }
 
-        return $episode;
+        return $this->parseFileForDVDParams('episode');
     }
 
     public function getscene()
     {
-        $regex =  $this->getKeyValue('scene', 'pattern');
-        $matchIdx =  $this->getKeyValue('scene', 'match');
+        return $this->parseFileForDVDParams('scene');
 
-        $success = preg_match($regex, basename($this->video_file), $output_array);
-
-        $episode = $output_array[$matchIdx];
-if ($episode == '') {
-    $episode = '01';
-}
-
-        return $episode;
     }
 }

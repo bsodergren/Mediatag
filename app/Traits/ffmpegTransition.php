@@ -32,7 +32,7 @@ trait ffmpegTransition
     {
         $return = $this->default_transition;
 
-        if (is_array($transition_type)) {
+        if (\is_array($transition_type)) {
             $key        = array_rand($transition_type);
             $transition = $transition_type[$key];
 
@@ -42,7 +42,7 @@ trait ffmpegTransition
             }
         }
 
-        if (in_array($transition, $this->transition_types)) {
+        if (\in_array($transition, $this->transition_types)) {
             $return = $transition;
         }
         Mediatag::$output->writeln('<info>Using transition ' . $return . ' </info>');
@@ -70,6 +70,7 @@ trait ffmpegTransition
         // }
         $frame_count            = 0;
         foreach ($videoFiles as $index => $video) {
+            // utmdd($video);
             $file_info[$index]    = VideoFileInfo::getVidInfo($video);
             $file_lengths[$index] = ($file_info[$index]['duration'] / 1000);
             $has_audio[$index]    = true;
