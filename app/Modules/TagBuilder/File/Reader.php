@@ -257,7 +257,8 @@ class Reader extends TagReader
                 $this->isPhFile();
             }
         }
-// utmdd($this->studio,$this->genre);
+
+        // utmdd($this->studio,$this->genre);
         return $this->studio;
     }
 
@@ -266,7 +267,7 @@ class Reader extends TagReader
         // utminfo(func_get_args());
 
         $genre = '';
-        if ($this->genre === null  || $this->genre == "") {
+        if ($this->genre === null  || $this->genre == '') {
             $res      = $this->getFileTag('Genre');
             $filename = \dirname($this->video_file);
 
@@ -283,16 +284,19 @@ class Reader extends TagReader
     public function getTitle()
     {
         // utminfo(func_get_args());
-        if ($this->title === null) {
-            $res = $this->getFileTag('Title');
-            if ($res !== false) {
-                $this->title = $res;
+        // if ($this->title === null) {
+        // $res = $this->getFileTag('Title');
+        // if ($res === false) {
+        //     // $this->title = $res;
 
-                return $res;
-            }
-        }
+        //     return null;
 
-        return null;
+        // }
+
+        // return $res;
+        // $this->title = '';
+        // }
+
     }
 
     public function getSeason()
@@ -349,9 +353,9 @@ class Reader extends TagReader
         if ($this->PatternObject !== null) {
             // utmdump([get_class($this->PatternObject), $method]);
             $result = $this->PatternObject->{$method}();
-            // $use    = 1;
-             } else {
-                $result =  $this->{$method}();
+            $use    = 1;
+        // } else {
+            // $result =  $this->{$method}();
         }
 
         return $result;

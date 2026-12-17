@@ -28,7 +28,13 @@ trait ProcessCallbacks
         //  $buffer = MediatagExec::cleanBuffer($buffer);
         if ($type === Process::ERR) {
             $this->errors .= $buffer;
+            if(trim($buffer) == 'too many atoms'){
+                                    $this->repairVideo();
+
+                // utmdd('atttoms');
+            } else {
             utmdd($buffer);
+            }
         } else {
             $this->getMetaValueFromBuffer($buffer);
         }

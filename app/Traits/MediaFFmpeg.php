@@ -210,7 +210,7 @@ trait MediaFFmpeg
         switch ($signal) {
             case '6':
                 $cmdOptions = [
-                    '-y', '-loglevel', 'repeat+info', '-i',
+                    '-y', '-loglevel', 'error', '-i',
                     'file:' . $orig_file, '-map', '0', '-dn', '-ignore_unknown',
                     '-c', 'copy', '-f', 'mp4', '-bsf:a', 'aac_adtstoasc',
                     '-movflags', '+faststart',
@@ -233,8 +233,9 @@ trait MediaFFmpeg
             Mediatag::$output->writeln('<info>Repairing Video ' . $this->video_file . '</info>');
             FileSystem::rename($new_tmp_file, $new_file);
         }
-
-        $this->write();
+if (method_exists($this, 'write')) {
+    $this->write();
+}
     }
 
     public function ffmegCreateThumb($video_file, $thumbnail, $time = '00:00:30.00', $scale = '320:240')

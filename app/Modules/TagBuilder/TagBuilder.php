@@ -18,7 +18,7 @@ use UTM\Utilities\Option;
 
 use function array_key_exists;
 use function defined;
-
+include_once __DATA_MAPS__ . '/StudioMap.php';
 class TagBuilder
 {
     use DynamicProperty;
@@ -46,8 +46,9 @@ class TagBuilder
         // UTMlog::Logger('ReaderObj', $this->ReaderObj);
         $jsonupdates = [];
         if (! \defined('__UPDATE_SET_ONLY__') || OptionIsTrue('add')) {
-            // if (str_starts_with($this->video_key, 'x')) {
-            $updates     = $this->ReaderObj->getFileValues();
+// if (str_starts_with($this->video_key, 'x')) {
+    $updates     = $this->ReaderObj->getFileValues();
+// }
             // utmdump($updates);
             Mediatag::notice('updates {updates} ', ['updates' => $updates]);
 

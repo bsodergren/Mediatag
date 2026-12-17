@@ -10,6 +10,7 @@ use Mediatag\Core\Mediatag;
 use Mediatag\Modules\Executable\Callbacks\traits\ProcessCallbacks;
 use Mediatag\Modules\Filesystem\MediaFile as File;
 use Mediatag\Traits\ExecArgs;
+use Mediatag\Traits\MediaFFmpeg;
 use Mediatag\Traits\preview;
 use Mediatag\Traits\Test;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
@@ -26,6 +27,7 @@ class MediatagExec
 {
 
     use DynamicProperty;
+    use MediaFFmpeg;
 
     use ExecArgs;
     // use MediaCommand;
