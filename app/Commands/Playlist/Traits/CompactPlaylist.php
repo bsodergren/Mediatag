@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Command like Metatag writer for video files.
  */
@@ -45,7 +46,7 @@ trait CompactPlaylist
             }
         }
         $ph_id = trim($ph_id);
-        // utmdd([$ph_id=>in_array($ph_id, $this->ids, true)]);
+        // utmdd($this->ids);
         if (\in_array($ph_id, $this->ids, true) === false) {
 
             if (str_contains($line, 'view_video.php')) {
@@ -108,9 +109,9 @@ trait CompactPlaylist
                 $after         = \count($array);
                 $trimmedLines  = $before - $after;
 
-                $Video_Removed = 'Videos have';
+                $Video_Removed = 'Videos have been';
                 if ($trimmedLines == 1) {
-                    $Video_Removed = 'Video has';
+                    $Video_Removed = 'Video';
                 }
                 $Videos_left   = 'Videos';
                 if ($after == 1) {
@@ -118,16 +119,11 @@ trait CompactPlaylist
                 }
 
 
-
-
-                // $text   =   '<comment> Before ' . $before . ', trimmeed ' . $trimmedLines . '</comment>';
-                // $text   .=  '<info> ' . $Video_Removed . ' been removed. There are now </info>';
-                // $text   .=  '<comment>' . $after . '</comment> <info>' . $Videos_left . ' left</info>';
-
-$text = sprintf('<comment>Playlist had <info>%s</> videos. <info>%s</> where downloaded and <info>%s</> remain</>', $before, $Video_Removed, $after);
+                $text = '<comment>Playlist had <info>' . $before . '</> videos.  '.PHP_EOL;
+                $text .= '<info>'.$trimmedLines .'</> '.$Video_Removed.' removed and <info>'.$after.'</> '.$Videos_left.' remain</>'.PHP_EOL;;
 
                 Mediatag::$output->writeln($text);
-                // Filesystem::writePlaylist($this->playlist, $array);
+                Filesystem::writePlaylist($this->playlist, $array);
 
                 if ($after == 0) {
                     Mediatag::$output->writeln('<info> All files downloaded</info>');

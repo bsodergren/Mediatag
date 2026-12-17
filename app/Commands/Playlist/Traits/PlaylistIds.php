@@ -38,10 +38,10 @@ trait PlaylistIds
         if (str_contains($line, ' ')) {
             $key    = Strings::after($line, ' ');
             $double = Strings::after($key, ' ');
-            if (! is_null($double)) {
+            if ($double !== null) {
                 $first  = Strings::before($key, 'pornhub ');
                 $second = Strings::after($key, ' ');
-                //utmdump([$line, $key, $double, [$first, $second]]);
+                // utmdump([$line, $key, $double, [$first, $second]]);
                 $ret[]  = 'pornhub ' . $first;
                 $ret[]  = 'pornhub ' . $second;
 
@@ -61,11 +61,11 @@ trait PlaylistIds
     {
         $content         = [];
         $archive_content = $this->readFromArchive(self::$ARCHIVE);
-        if (is_array($archive_content)) {
+        if (\is_array($archive_content)) {
             foreach ($archive_content as $lineNum => $line) {
                 $CurrentId = Strings::after($line, ' ');
 
-                if (is_array($id)) {
+                if (\is_array($id)) {
                     if ($pos = array_search($CurrentId, $id)) {
                         // utmdd($CurrentId, $id[$pos]);
                         continue;
@@ -79,7 +79,7 @@ trait PlaylistIds
             }
         }
         // utmdd(count($content));
-        \asort($content);
+        asort($content);
         $content         = MediaArray::array_iunique($content);
         Filesystem::writeFile(self::$ARCHIVE, $content);
     }
@@ -88,10 +88,11 @@ trait PlaylistIds
     {
         $idList          = [];
         $archive_content = $this->readFromArchive($file);
-        if (is_array($archive_content)) {
+        if (\is_array($archive_content)) {
             foreach ($archive_content as $lineNum => $line) {
                 $idList[] = Strings::after($line, 'pornhub ');
             }
+
             return MediaArray::array_iunique($idList);
         }
 
@@ -101,7 +102,7 @@ trait PlaylistIds
     public function saveUniqueIds($file, $idList)
     {
         $archive_content = $this->readFromArchive($file);
-        if (is_array($archive_content)) {
+        if (\is_array($archive_content)) {
             foreach ($archive_content as $lineNum => $line) {
                 $idList[] = Strings::after($line, ' ');
             }
@@ -132,15 +133,16 @@ trait PlaylistIds
             $file = $fileId[0];
             if ($fileId[1] == 1) {
                 $idArray = $this->getUniqueIds($file);
-                if (is_array($idArray)) {
+                if (\is_array($idArray)) {
                     $this->idList = array_merge($this->idList, $idArray);
                 }
             }
         }
 
         $this->getpremiumIds();
-        $this->idList = array_merge($this->idList, $this->premiumIds);
-        $this->idList = array_merge($this->idList, $this->DownloadableIds);
+        // $this->idList = array_merge($this->idList, $this->premiumIds);
+        // utmdd($this->idList);
+        // $this->idList = array_merge($this->idList, $this->DownloadableIds);
         // utmdd( $this->idList);
 
         return $this->idList;
@@ -165,7 +167,7 @@ trait PlaylistIds
     public function parseArchive($line)
     {
         $key = Strings::after($line, ' ');
-        if (! array_key_exists($key, $this->json_Array)) {
+        if (! \array_key_exists($key, $this->json_Array)) {
             return $line;
         }
 
