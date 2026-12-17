@@ -117,16 +117,21 @@ trait CompactPlaylist
                     $Videos_left = 'Video';
                 }
 
-                $text          = '<comment> Before ' . $before . ', trimmeed ' . $trimmedLines . '</comment>';
-                $text .= '<info> ' . $Video_Removed . ' been removed. There are now</info>';
-                $text .= ' <comment>' . $after . '</comment> <info>' . $Videos_left . ' left</info>';
+
+
+
+                // $text   =   '<comment> Before ' . $before . ', trimmeed ' . $trimmedLines . '</comment>';
+                // $text   .=  '<info> ' . $Video_Removed . ' been removed. There are now </info>';
+                // $text   .=  '<comment>' . $after . '</comment> <info>' . $Videos_left . ' left</info>';
+
+$text = sprintf('<comment>Playlist had <info>%s</> videos. <info>%s</> where downloaded and <info>%s</> remain</>', $before, $Video_Removed, $after);
 
                 Mediatag::$output->writeln($text);
-                Filesystem::writePlaylist($this->playlist, $array);
+                // Filesystem::writePlaylist($this->playlist, $array);
 
                 if ($after == 0) {
                     Mediatag::$output->writeln('<info> All files downloaded</info>');
-                    Filesystem::delete($this->playlist);
+                    // Filesystem::delete($this->playlist);
                     exit;
                 }
             }

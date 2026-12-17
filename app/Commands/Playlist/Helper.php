@@ -29,12 +29,13 @@ use const SORT_STRING;
 
 trait Helper
 {
-    use PlaylistIds;
     use CompactPlaylist;
+    use PlaylistIds;
 
     public $url             = 'https://www.pornhub.com/playlist/watchlater';
 
     public $idList          = [];
+
     public $playlist_url;
 
     public $DownloadableIds = [];
@@ -140,12 +141,12 @@ trait Helper
         // utminfo(func_get_args());
 
         $files = Finder::Find('*.ytdl', __PLEX_DOWNLOAD__, exit: false);
-        if (null !== $files) {
+        if ($files !== null) {
             foreach ($files as $file) {
                 $info = pathinfo($file);
                 $ytdl = $file;
-                $mp4  = $info['dirname'] . DIRECTORY_SEPARATOR . $info['filename'];
-                $json = $info['dirname'] . DIRECTORY_SEPARATOR . basename($info['filename'], '.mp4') . '.info.json';
+                $mp4  = $info['dirname'] . \DIRECTORY_SEPARATOR . $info['filename'];
+                $json = $info['dirname'] . \DIRECTORY_SEPARATOR . basename($info['filename'], '.mp4') . '.info.json';
 
                 Filesystem::delete($ytdl);
                 Filesystem::delete($mp4);
@@ -160,11 +161,11 @@ trait Helper
 
         $archive_array = [];
         $playlistArray = [];
-        if (false !== self::$current_key) {
+        if (self::$current_key !== false) {
             $current_key     = self::$current_key;
             $archive_content = Filesystem::readLines(self::$ARCHIVE);
             foreach ($archive_content as $lineNum => $line) {
-                if (!str_contains($line, $current_key)) {
+                if (! str_contains($line, $current_key)) {
                     $archive_array[] = $line;
                 }
             }
@@ -177,13 +178,13 @@ trait Helper
             }
         }
 
-        if (false !== self::$trimmedPlaylist) {
-            if (false !== self::$originalPlaylist) {
+        if (self::$trimmedPlaylist !== false) {
+            if (self::$originalPlaylist !== false) {
                 $trimmedArray  = Filesystem::readLines(self::$trimmedPlaylist);
                 $orginalArray  = Filesystem::readLines(self::$originalPlaylist);
 
                 $playlistArray = array_merge($trimmedArray, $orginalArray);
-                $playlistArray = MediaArray::array_iunique($playlistArray, SORT_STRING);
+                $playlistArray = MediaArray::array_iunique($playlistArray, \SORT_STRING);
                 Filesystem::writeFile(self::$originalPlaylist, $playlistArray);
             }
         }
@@ -193,12 +194,12 @@ trait Helper
     {
         // utminfo(func_get_args());
 
-        $playlist_array         = file($this->playlist, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        $playlist_array         = file($this->playlist, \FILE_IGNORE_NEW_LINES | \FILE_SKIP_EMPTY_LINES);
 
         (int) $max              = Option::getValue('max');
-        $trimed_playlist        = array_slice($playlist_array, 0, $max);
+        $trimed_playlist        = \array_slice($playlist_array, 0, $max);
 
-        $remaining_playlist     = array_slice($playlist_array, $max);
+        $remaining_playlist     = \array_slice($playlist_array, $max);
 
         $this->OrigPlaylist     = $this->playlist;
         $this->playlist         = Mediatag::$filesystem->tempnam(__PLEX_PL_TMP_DIR__, 'playlist_', '.txt');
@@ -223,14 +224,14 @@ trait Helper
         foreach (Mediatag::$SearchArray as $key => $filename) {
             $video_key = MediaFile::getVideoKey($filename);
 
-            if (in_array($video_key, $ids)) {
+            if (\in_array($video_key, $ids)) {
                 $id_keys  = array_search($video_key, $ids);
                 $newids[] = 'pornhub ' . $video_key;
                 unset($ids[$id_keys]);
                 // $array[] = $video_key;
                 // utmdd("key " . $filename);
             } else {
-                if (!str_starts_with($video_key, 'x')) {
+                if (! str_starts_with($video_key, 'x')) {
                     if (file_exists($filename)) {
                         $newids[] = 'pornhub ' . $video_key;
 
@@ -243,16 +244,14 @@ trait Helper
 
         // utmdump(__METHOD__);
         Filesystem::writeFile(self::$ARCHIVE . '.new', $newids);
-        if (count($playlist) > 0) {
+        if (\count($playlist) > 0) {
             Filesystem::writeFile(self::PLAYLIST . '.new', $playlist);
         }
     }
 
-
-
     public function filemap($line)
     {
-        if ('' != $line) {
+        if ($line != '') {
             $ph_id            = Strings::after($line, '=');
             if (str_contains($ph_id, '&')) {
                 $ph_id = Strings::before($ph_id, '&');
@@ -278,13 +277,11 @@ trait Helper
         return $ph_id;
     }
 
-
-
     public function studioList($line)
     {
         // utminfo(func_get_args());
 
-        if ('' != $line) {
+        if ($line != '') {
             $studioReplacement = '';
             $studio            = $line;
             if (str_contains($line, ':')) {
@@ -302,8 +299,8 @@ trait Helper
     {
         // utminfo(func_get_args());
 
-        if ('' != $line) {
-            if (!str_contains($line, ':')) {
+        if ($line != '') {
+            if (! str_contains($line, ':')) {
                 $line = $line . ':' . $line;
             }
 
@@ -322,13 +319,13 @@ trait Helper
     {
         // utminfo(func_get_args());
 
-        if ('' != $line) {
+        if ($line != '') {
             $Replacement = $line;
             $match       = $line;
             if (str_contains($line, ':')) {
                 $match       = Strings::before($line, ':');
                 $Replacement = Strings::after($line, ':');
-                if ('' == $Replacement) {
+                if ($Replacement == '') {
                     $Replacement = null;
                 }
             }
@@ -348,7 +345,7 @@ trait Helper
     {
         // utminfo(func_get_args());
 
-        if ('' != $line) {
+        if ($line != '') {
             $Replacement = null;
             $match       = $line;
             if (str_contains($line, ':')) {

@@ -21,10 +21,10 @@ class Pornhub extends VideoDownloader
         '-v',
         '-o',
         __PLEX_DOWNLOAD__ . '/Pornhub/' . Youtube::__YT_DL_FORMAT__,
-        '-u',
-        CONFIG['PH_USERNAME'],
-        '-p',
-        CONFIG['PH_PASSWORD'],
+        // '-u',
+        // CONFIG['PH_USERNAME'],
+        // '-p',
+        // CONFIG['PH_PASSWORD'],
         '--write-auto-subs',
         '--write-description',
         '--write-comment',
@@ -101,6 +101,11 @@ class Pornhub extends VideoDownloader
                 ],
                 'ConsoleCmd'   => 'writeLn',
             ],
+            'recorded'               => [
+                'search'       => 'str_contains',
+                'OutputMethod' => 'downloadExists',
+                'ConsoleCmd'   => 'writeLn',
+            ],
             'ERROR'               => [
                 'search'       => 'str_contains',
                 'OutputMethod' => [
@@ -136,6 +141,7 @@ class Pornhub extends VideoDownloader
                 'ConsoleCmd'   => 'writeln',
                 'OutputMethod' => null,
             ],
+
             // 'info'                => [
             //     'search'       => 'str_starts_with',
             //     'ConsoleCmd'   => 'writeln',
@@ -160,12 +166,14 @@ class Pornhub extends VideoDownloader
 
         PlaylistProcess::$current_key = false;
         if (str_contains($buffer, 'webpage')) {
+
             if (Option::istrue('skip')) {
-                --$this->num_of_lines;
+
             }
             $line_id    = '<id>' . $this->num_of_lines . '</id>';
 
             $outputText = $line_id . ' <text>Trying to download  ' . $this->key . '  </text>';
+            $this->num_of_lines--;
         }
 
         return $outputText;

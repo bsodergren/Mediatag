@@ -48,8 +48,8 @@ trait YtdlpCallBacks
 
     public function downloadJsonCallback($type, $buffer)
     {
-        $buffer = MediatagExec::cleanBuffer($buffer);
-        MediaFile::file_append_file(__LOGFILE_DIR__ . '/metadata_' . $this->video_key . '.log', $buffer . PHP_EOL);
+        // $buffer = MediatagExec::cleanBuffer($buffer);
+        // MediaFile::file_append_file(__LOGFILE_DIR__ . '/metadata_' . $this->video_key . '.log', $buffer . PHP_EOL);
         // $outputText = '';
         // $line_id    = \PHP_EOL . '<id>' . $this->num_of_lines . '</id>';
         if (preg_match('/(ERROR|\[.*\]):?\s+([a-z0-9]+):\s+(.*)/', $buffer, $matches)) {

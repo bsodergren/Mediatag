@@ -57,6 +57,7 @@ class Mediatag extends Command
     public $videoArray;
 
     public static $output;
+
     public static $Table;
 
     public $command;
@@ -66,6 +67,7 @@ class Mediatag extends Command
     public $helper;
 
     public $actions;
+
     public $cmdOptions         = [];
 
     public $default            = [
@@ -86,6 +88,7 @@ class Mediatag extends Command
     public static $tmpText;
 
     public static $ProcessHelper;
+
     public static $tagCache;
 
     public function __construct(?InputInterface $input = null, ?OutputInterface $output = null, $args = null)
@@ -97,7 +100,7 @@ class Mediatag extends Command
     {
         // utminfo([self::$index++ => [__FILE__,__LINE__,__METHOD__]]);
 
-        if ('GetApp' == $method) {
+        if ($method == 'GetApp') {
             if (file_exists(CONFIG['ATOMICPARSLEY'])) {
                 return CONFIG['ATOMICPARSLEY'];
             }
@@ -106,17 +109,17 @@ class Mediatag extends Command
         }
 
         if (method_exists(self::$log, $method)) {
-            if ('file' == $method) {
-                if (array_key_exists(2, $args)) {
-                    if (!is_array($args[2])) {
+            if ($method == 'file') {
+                if (\array_key_exists(2, $args)) {
+                    if (! \is_array($args[2])) {
                         $tmp     = [$args[2]];
                         unset($args[2]);
                         $args[2] = $tmp;
                     }
                 }
             } else {
-                if (array_key_exists(1, $args)) {
-                    if (!is_array($args[1])) {
+                if (\array_key_exists(1, $args)) {
+                    if (! \is_array($args[1])) {
                         $args[1] = [$args[1]];
                         $args[0] .= ' {0}';
                     }
@@ -125,7 +128,7 @@ class Mediatag extends Command
             self::$log->$method(...$args);
             // return '';
         } else {
-            self::error($method . ' in ' . get_class(self::$log) . ' does not exist');
+            self::error($method . ' in ' . \get_class(self::$log) . ' does not exist');
         }
 
         return '';
@@ -133,8 +136,8 @@ class Mediatag extends Command
 
     public function boot(?InputInterface $input = null, ?OutputInterface $output = null, $options = null)
     {
-        if (!defined('__CURRENT_DIRECTORY__')) {
-            define('__CURRENT_DIRECTORY__', getcwd());
+        if (! \defined('__CURRENT_DIRECTORY__')) {
+            \define('__CURRENT_DIRECTORY__', getcwd());
         }
 
         self::$input              = $input;
@@ -145,11 +148,11 @@ class Mediatag extends Command
         // $this->command = $this->getDefaultName();
         // $this->command = self::getDefaultName();
 
-// self::$tagCache = new FilesystemAdapter(
-//     $namespace = 'metaTags',
-//     $defaultLifetime = 300,
-//     $directory = __APP_CACHE_DIR__,
-// );
+        // self::$tagCache = new FilesystemAdapter(
+        //     $namespace = 'metaTags',
+        //     $defaultLifetime = 300,
+        //     $directory = __APP_CACHE_DIR__,
+        // );
 
 
 
@@ -159,7 +162,7 @@ class Mediatag extends Command
         self::$Cursor             = new Cursor(self::$output);
         self::$Console            = new ConsoleOutput(self::$output, self::$input);
         self::$Display            = new Display(self::$output);
-                self::$Table            = new MediaTable(self::$output);
+        self::$Table            = new MediaTable(self::$output);
 
         self::$Storage            = new Storage();
         self::$dbconn             = self::$Storage; // Storage::$DB;
@@ -174,7 +177,7 @@ class Mediatag extends Command
             self::$SearchArray = self::$finder->ExecuteSearch();
 
             // utmdd(self::$SearchArray);
-            if (true == Option::isTrue('numberofFiles')) {
+            if (Option::isTrue('numberofFiles') == true) {
                 $this->getNumberofFiles();
                 exit;
             }
@@ -210,7 +213,7 @@ class Mediatag extends Command
     public static function App($application = null): string
     {
         // utminfo([self::$index++ => [__FILE__,__LINE__,__METHOD__]]);
-        if (null === $application) {
+        if ($application === null) {
             if (file_exists(CONFIG['ATOMICPARSLEY'])) {
                 $AppCommand = CONFIG['ATOMICPARSLEY'];
             }
@@ -223,7 +226,7 @@ class Mediatag extends Command
 
     public static function getApplicationPath($application)
     {
-        $command = CONFIG['mediatag'] . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'media' . $application;
+        $command = CONFIG['mediatag'] . \DIRECTORY_SEPARATOR . 'bin' . \DIRECTORY_SEPARATOR . 'media' . $application;
         // utmdd('CommandHelper GetApplicationPath => ' . $command);
 
         return $command;
@@ -236,16 +239,16 @@ class Mediatag extends Command
         $file_array               = self::$SearchArray;
         $this->videoArray['file'] = [];
         $this->videoArray['dupe'] = [];
-        $count                    = count($file_array);
+        $count                    = \count($file_array);
 
-        if (false === MediaFinder::$quiet) {
+        if (MediaFinder::$quiet === false) {
             self::$output->writeln('<info>Getting Video array</info>');
         }
         foreach ($file_array as $__ => $file) {
             $fs                                                   = new MediaFile($file);
             $videoData                                            = $fs->get();
 
-            if (!array_key_exists($videoData['video_key'], $this->videoArray['file'])) {
+            if (! \array_key_exists($videoData['video_key'], $this->videoArray['file'])) {
                 $meta_key = 'file';
             } else {
                 $meta_key = 'dupe';
@@ -269,7 +272,7 @@ class Mediatag extends Command
         // utminfo([self::$index++ => [__FILE__,__LINE__,__METHOD__]]);
 
         $this->getVideoArray();
-        $total = count($this->videoArray['file']);
+        $total = \count($this->videoArray['file']);
         self::$output->writeLn('<info>MediaTag There are ' . $total . ' files found</info>');
     }
 
@@ -312,7 +315,7 @@ class Mediatag extends Command
         $showCmd = Option::getValue($commandName, 1);
 
 
-        if (array_key_exists($showCmd, $this->cmdOptions)) {
+        if (\array_key_exists($showCmd, $this->cmdOptions)) {
             $method = $this->cmdOptions[$showCmd]['cmd'];
             $this->$method();
 
@@ -376,3 +379,4 @@ class Mediatag extends Command
     //     return $Commands;
     // }
 }
+

@@ -25,7 +25,6 @@ class VideoDownloader
     use FilterMethods;
     use PatternMethods;
 
-
     public $obj;
 
     public $DownloadableIds         = [];
@@ -44,10 +43,7 @@ class VideoDownloader
 
     public $registeredbufferFilters = [];
 
-    public function __construct() {
-
-
-    }
+    public function __construct() {}
 
     public static function log($message, $context = [], $file = '')
     {
@@ -60,7 +56,7 @@ class VideoDownloader
     public static function logBuffer($message, $buffer, $file = '')
     {
         $buffer = MediatagExec::cleanBuffer($buffer);
-        if (is_string($buffer) && ! str_contains($buffer, '%')) {
+        if (\is_string($buffer) && ! str_contains($buffer, '%')) {
             self::log($message, $buffer, $file);
         }
     }
@@ -75,7 +71,7 @@ class VideoDownloader
         $line_id    = '<id>' . $this->num_of_lines . '</id>';
 
         if (preg_match('/(ERROR|\[.*\]):?\s+([a-z0-9]+):\s+(.*)/', $buffer, $matches)) {
-            if (array_key_exists(2, $matches)) {
+            if (\array_key_exists(2, $matches)) {
                 if ($matches[2] != '') {
                     $this->key = $matches[2];
                 }
@@ -87,7 +83,7 @@ class VideoDownloader
         // }
         // // UTMlog::Logger('Ph Download', $buffer);
 
-        MediaFile::file_append_file(__LOGFILE_DIR__ . '/buffer/' . $this->key . '.log', $buffer);
+        // MediaFile::file_append_file(__LOGFILE_DIR__ . '/buffer/' . $this->key . '.log', $buffer);
         if (! isset($this->registeredbufferFilters)) {
             Mediatag::error('No Filters Set');
         }
@@ -97,8 +93,8 @@ class VideoDownloader
             $OutputMethod = null;
             $outputText   = '';
 
-            if (array_key_exists('search', $properties)) {
-                if (! is_array($properties['search'])) {
+            if (\array_key_exists('search', $properties)) {
+                if (! \is_array($properties['search'])) {
                     $searchCmd = $properties['search'];
                 } else {
                     $pattern      = $properties['search']['pattern'];
@@ -106,7 +102,7 @@ class VideoDownloader
                     $matchCommand = $properties['search']['command'];
                     $matched      = preg_match($pattern, $buffer, $matches);
                     if ($matched) {
-                        if (array_key_exists($match, $matches)) {
+                        if (\array_key_exists($match, $matches)) {
                             if (method_exists($this, $matchCommand)) {
                                 $this->$matchCommand($matches[$match]);
                             }
@@ -115,11 +111,11 @@ class VideoDownloader
                 }
             }
 
-            if (array_key_exists('ConsoleCmd', $properties)) {
+            if (\array_key_exists('ConsoleCmd', $properties)) {
                 $ConsoleCmd = $properties['ConsoleCmd'];
             }
 
-            if (array_key_exists('OutputMethod', $properties)) {
+            if (\array_key_exists('OutputMethod', $properties)) {
                 $OutputMethod = $properties['OutputMethod'];
 
                 if ($OutputMethod === null) {
@@ -130,17 +126,17 @@ class VideoDownloader
 
                 if ($success) {
                     // utmdump([$searchCmd, $buffer, $filter, $OutputMethod]);
-                    if (is_array($OutputMethod)) {
+                    if (\is_array($OutputMethod)) {
                         foreach ($OutputMethod as $func => $value) {
                             if (method_exists($this, $func)) {
                                 $args = [$buffer, $line_id];
-                                if (is_array($value)) {
-                                    if (array_key_exists('msg', $value)) {
+                                if (\is_array($value)) {
+                                    if (\array_key_exists('msg', $value)) {
                                         $args[]     = $value['msg'];
-                                        $outputText = call_user_func_array([$this, $func], $args);
-                                    } elseif (array_key_exists('args', $value)) {
+                                        $outputText = \call_user_func_array([$this, $func], $args);
+                                    } elseif (\array_key_exists('args', $value)) {
                                         $args = $value['args'];
-                                        call_user_func_array([$this, $func], $args);
+                                        \call_user_func_array([$this, $func], $args);
                                     }
                                 }
                             }
@@ -152,9 +148,9 @@ class VideoDownloader
                     }
                     if ($outputText != '') {
                         // if (!str_contains($outputText, '<download>')) {
-                        //     // utmdump([$ConsoleCmd, $outputText]);
+                        // utmdump([$ConsoleCmd, $outputText]);
                         // }
-                        VideoDownloader::LogBuffer($ConsoleCmd . ' -> ' . $outputText, $buffer, '/buffer/' . $this->key);
+                        // VideoDownloader::LogBuffer($ConsoleCmd . ' -> ' . $outputText, $buffer, '/buffer/' . $this->key);
                         Mediatag::$Console->$ConsoleCmd($outputText);
 
                         return true;
@@ -168,7 +164,4 @@ class VideoDownloader
 
 
     }
-
-
-
 }

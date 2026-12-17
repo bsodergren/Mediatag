@@ -33,7 +33,7 @@ class Studio extends VideoDownloader
     public function init($object)
     {
         $this->num_of_lines            = $object->num_of_lines;
-        //utmdd(get_class_vars(get_class($object)), Option::getValue('max'), $object->num_of_lines);
+        // utmdd(get_class_vars(get_class($object)), Option::getValue('max'), $object->num_of_lines);
 
         $this->registeredbufferFilters = [
 

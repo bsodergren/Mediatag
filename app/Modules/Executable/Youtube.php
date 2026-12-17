@@ -81,7 +81,7 @@ class Youtube extends MediatagExec
 
     public const __YT_DL_FORMAT__ = '%(uploader)s/%(title)s-%(id)s.%(ext)s';
 
-    public $buffer_file = __APP_HOME__.'/var/log/buffer.txt';
+    public $buffer_file = __APP_HOME__ . '/var/log/buffer.txt';
 
     public $library;
 
@@ -120,8 +120,7 @@ class Youtube extends MediatagExec
         $this->library = $class;
         //        use Mediatag\Modules\Executable\Helper\Studio;
 
-        $Class = 'Mediatag\\Modules\\Executable\\Helper\\'.$class;
-        // utmdd($class);
+        $Class = 'Mediatag\\Modules\\Executable\\Helper\\' . $class;
         $this->LibraryClass = new $Class($this);
 
         return $this;
@@ -145,10 +144,10 @@ class Youtube extends MediatagExec
     {
         $options = array_merge($this->commonOptions, $this->LibraryClass->options);
         if (
-            !Option::istrue('ignore')
-            && !Option::istrue('skip')
-            && true === $this->downloadFiles
-            && !Option::istrue('archive')
+            ! Option::istrue('ignore')
+            && ! Option::istrue('skip')
+            && $this->downloadFiles === true
+            && ! Option::istrue('archive')
         ) {
             $options = array_merge($options, [
                 '--download-archive',
@@ -158,20 +157,20 @@ class Youtube extends MediatagExec
         if (Option::isfalse('verbose')) {
             $options = array_merge($options, ['--no-warnings']);
         } else {
-            $options = array_merge($options, ['-v']);
+            $options = array_merge($options, ['-vv']);
         }
 
-        if (Option::istrue('archive')) {
-            // utmdump(['archive',                PlaylistProcess::$ARCHIVE]);
-            $options = array_merge($options, [
-                '--download-archive',
+        // if (Option::istrue('archive')) {
+        //     // utmdump(['archive',                PlaylistProcess::$ARCHIVE]);
+        //     $options = array_merge($options, [
+        //         '--download-archive',
 
-                __PLEX_PL_DIR__.'/ids/'.Option::getValue('archive').'.txt',
-                '--force-write-archive',
-            ]);
-        }
+        //         __PLEX_PL_DIR__ . '/ids/' . Option::getValue('archive') . '.txt',
+        //         '--force-write-archive',
+        //     ]);
+        // }
 
-        if (Option::istrue('skip') || false === $this->downloadFiles) {
+        if (Option::istrue('skip') || $this->downloadFiles === false) {
             $options = array_merge($options, ['--skip-download']);
         }
 
@@ -222,9 +221,9 @@ class Youtube extends MediatagExec
 
         $this->downloadFiles = $downloadFiles;
         $this->num_of_lines  = 100;
-        if (!Option::istrue('url')) {
+        if (! Option::istrue('url')) {
 
-            if($this->playlist === false){
+            if ($this->playlist === false) {
                 return false;
             }
             $names = file($this->playlist, \FILE_IGNORE_NEW_LINES | \FILE_SKIP_EMPTY_LINES);
@@ -232,15 +231,14 @@ class Youtube extends MediatagExec
             if (Option::istrue('max')) {
                 $this->num_of_lines = (int) Option::getValue('max', true);
             } else {
-                $this->num_of_lines = \count($names); // + 1;
+                $this->num_of_lines = \count($names)+ 1;
             }
-
-            if (!str_contains('premium', $this->playlist)) {
+            if (! str_contains('premium', $this->playlist)) {
                 $this->premium = str_replace('.txt', '_premium.txt', $this->playlist);
                 Filesystem::backupPlaylist($this->premium);
             }
 
-            if (!str_contains('model_hub', $this->playlist)) {
+            if (! str_contains('model_hub', $this->playlist)) {
                 $this->model_hub = str_replace('.txt', '_model_hub.txt', $this->playlist);
                 Filesystem::backupPlaylist($this->model_hub);
             }

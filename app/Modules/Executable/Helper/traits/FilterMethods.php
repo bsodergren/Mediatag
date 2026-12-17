@@ -36,7 +36,7 @@ trait FilterMethods
     {
         $file      = str_replace(__PLEX_DOWNLOAD__, '', $filename);
         $file_name = basename($file);
-        $file_path = ''; //str_replace($file_name, '', $file);
+        $file_path = ''; // str_replace($file_name, '', $file);
         $file_name = Strings::truncateString($file_name, 60, true, true);
 
         // $file_name = Strings::truncateString($file_name, 30, true);
@@ -45,7 +45,7 @@ trait FilterMethods
 
     public function ytlpDownloadBuffer($command, $buffer, $line_id = null, $newLine = false): string
     {
-        if ('Progress' != $command) {
+        if ($command != 'Progress') {
             $buffer = MediatagExec::cleanBuffer($buffer);
         }
 
@@ -55,8 +55,8 @@ trait FilterMethods
 
         $output        = $this->$method($buffer);
         // $output        = str_replace("\n", "", $output);
-        if (true === $newLine) {
-            $output = PHP_EOL . $output;
+        if ($newLine === true) {
+            $output = \PHP_EOL . $output;
         }
 
         return $output;
@@ -64,26 +64,26 @@ trait FilterMethods
 
     public function downloadDestination($buffer)
     {
-        $text       = "No text";
-        $file       = "No File";
+        $text       = 'No text';
+        $file       = 'No File';
         $buffer = str_replace("\n", ' ', $buffer);
 
         preg_match('/(\[[a-z]+\] [a-zA-Z0-9 :]+)(\[[a-z]+\] )?(Destination: )?(.*)/m', $buffer, $match);
-//         utmdump($buffer, $match);
+        //         utmdump($buffer, $match);
 
 
         // preg_match('/(\[[a-z]+\] [a-zA-Z0-9 :]+)(\[[a-z]+\]) (Destination:) (.*)/m', $buffer, $match);
 
-        if (true === array_key_exists(4, $match) && $match[4] != "") {
+        if (\array_key_exists(4, $match) === true && $match[4] != '') {
 
             $file = $this->getShortName($match[4]);
         }
-        if (true === array_key_exists(3, $match) && $match[3] != "") {
+        if (\array_key_exists(3, $match) === true && $match[3] != '') {
             $text = $match[3];
         } else {
             $text = 'file downlaoding';
         }
-        $outputText = PHP_TAB . '<text>' . $text . '<text> <file>' . $file . '</file>' . PHP_EOL;
+        $outputText = PHP_TAB . '<text>' . $text . '<text> <file>' . $file . '</file>' . \PHP_EOL;
 
         // utmdump(["In Method " . __METHOD__ => $outputText,[$buffer, $match],]);
         return $outputText;
@@ -95,27 +95,29 @@ trait FilterMethods
         $output = '<download>' . $buffer . '</>';
 
         if (str_contains($buffer, '100%')) {
-            $output .= PHP_EOL;
+            $output .= \PHP_EOL;
         }
 
         return $output;
     }
 
-    public function downloadExists($buffer)
+    public function downloadExists($buffer, $line_id)
     {
-        VideoDownloader::LogBuffer('downloadExists = ' . $this->key . '', $buffer, 'download_error.log');
+        // VideoDownloader::LogBuffer('downloadExists = ' . $this->key . '', $buffer, 'download_error.log');
         // $this->num_of_lines--;
 
-        $outputText =  $this->line_id . ' <error>' . $this->key . ' Already been  downloaded </error>' . PHP_EOL;
+        $outputText =  $line_id . ' <error>' . $this->key . ' Already been  downloaded </error>';
+
+        //   --$this->num_of_lines;
         // utmdump(["In Method " . __METHOD__ => $outputText ]);
         return $outputText;
     }
 
     public function downloadError($buffer)
     {
-        VideoDownloader::LogBuffer('downloadError = ' . $this->key . '', $buffer, 'download_error.log');
+        // VideoDownloader::LogBuffer('downloadError = ' . $this->key . '', $buffer, 'download_error.log');
         // $this->num_of_lines--;
-
+        //   --$this->num_of_lines;
         return ' <error> yyy ' . $buffer . '</error>';
     }
 
@@ -127,6 +129,7 @@ trait FilterMethods
         // $this->num_of_lines--;
 
         $outputText =  PHP_TAB . '<text>' . $text . '<text> <file>' . $file . '</file>';
+
         // utmdump(["In Method " . __METHOD__ => $outputText ]);
         return $outputText;
     }
@@ -138,7 +141,7 @@ trait FilterMethods
             return null;
         }
 
-        VideoDownloader::LogBuffer('PlaylistProcess::DISABLED Key = ' . $this->key . '', $buffer, 'download_error.log');
+        // VideoDownloader::LogBuffer('PlaylistProcess::DISABLED Key = ' . $this->key . '', $buffer, 'download_error.log');
 
         $outputText                   = '';
         PlaylistProcess::$current_key = false;
@@ -148,6 +151,7 @@ trait FilterMethods
 
 
         $this->updateIdList(PlaylistProcess::PREMIUM_PLAYLIST);
+        $this->num_of_lines--;
 
         // Mediatag::$Console->writeln($outputText);
         // $this->updateIdList(PlaylistProcess::DISABLED);
@@ -164,7 +168,7 @@ trait FilterMethods
     private function writeidList($file, $line)
     {
         $archive_content = Filesystem::readLines($file);
-        if (false === !$archive_content) {
+        if (! $archive_content === false) {
             $archive_content[] = $line;
             $archive_content   = MediaArray::array_iunique($archive_content);
         } else {
@@ -177,15 +181,15 @@ trait FilterMethods
     public function updatePlaylist($type, $file = null)
     {
         // utmdd($type, $file);
-        if (null !== $file) {
+        if ($file !== null) {
             $pcs = pathinfo($file);
-            if ('.' == $pcs['dirname']) {
+            if ($pcs['dirname'] == '.') {
                 $file = __CURRENT_DIRECTORY__ . '/' . $file;
             }
         }
 
         // utminfo(func_get_args());
-        if (null === $file) {
+        if ($file === null) {
             $file = $this->playlist;
         }
 
@@ -193,12 +197,12 @@ trait FilterMethods
             case 'watchlaterPr':
                 $url = 'https://www.pornhubpremium.com/view_video.php?viewkey=' . $this->key;
                 // $this->Console->writeln($url);
-                file_put_contents($file, $url . PHP_EOL, FILE_APPEND);
+                file_put_contents($file, $url . \PHP_EOL, \FILE_APPEND);
                 break;
             case 'watchlater':
                 $url = 'https://www.pornhub.com/view_video.php?viewkey=' . $this->key;
                 // $this->Console->writeln($url);
-                file_put_contents($file, $url . PHP_EOL, FILE_APPEND);
+                file_put_contents($file, $url . \PHP_EOL, \FILE_APPEND);
 
                 break;
             case 'premium':
@@ -214,8 +218,8 @@ trait FilterMethods
                 break;
             case 'modelhub':
                 $url = 'https://www.modelhub.com/video/' . $this->key;
-                if (!str_contains('model_hub', $file)) {
-                    file_put_contents($this->model_hub, $url . PHP_EOL, FILE_APPEND);
+                if (! str_contains('model_hub', $file)) {
+                    file_put_contents($this->model_hub, $url . \PHP_EOL, \FILE_APPEND);
                 }
 
                 break;
@@ -235,7 +239,7 @@ trait FilterMethods
             default:
                 $url = $type . '=>https://www.pornhub.com/view_video.php?viewkey=' . $this->key;
                 // Mediatag::$Console->writeln($url);
-                file_put_contents($file, $url . PHP_EOL, FILE_APPEND);
+                file_put_contents($file, $url . \PHP_EOL, \FILE_APPEND);
                 break;
         }
     }
@@ -275,10 +279,10 @@ trait FilterMethods
 
     public function fixVideo($buffer, $line_id, $key = 'FixupM3u8')
     {
-        if ('FixupM3u8' != $key) {
+        if ($key != 'FixupM3u8') {
             Mediatag::error('There was an error ' . $key);
         }
-        --$this->num_of_lines;
+        // --$this->num_of_lines;
 
         return $this->ytlpDownloadBuffer($key, $buffer, $line_id, false);
     }
@@ -373,8 +377,6 @@ trait FilterMethods
     //     }
     // }
 
-
-
     public function downloadableIds($buffer, $line_id)
     {
         $buffer     = MediatagExec::cleanBuffer($buffer);
@@ -389,6 +391,6 @@ trait FilterMethods
             }
         }
 
-        return $outputText . PHP_EOL;
+        return $outputText . \PHP_EOL;
     }
 }

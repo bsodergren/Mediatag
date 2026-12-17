@@ -35,7 +35,7 @@ trait PatternMethods
         $json_file = trim($json_file);
         $success   = preg_match('/-(p?h?[a-z0-9]+).info.json/', basename($json_file), $matches);
 
-        $json_key  =$matches[1];
+        $json_key  = $matches[1];
 
         if (Mediatag::$filesystem->exists($json_file)) {
 
@@ -60,24 +60,22 @@ trait PatternMethods
 
     }
 
-
-
     public function moveDownloadedVideos($key)
     {
         // Mediatag::$Console->writeln('searching for key ' . $key);
         $file_array = Mediatag::$finder->Search(\__PLEX_DOWNLOAD__, '*' . $key . '*', exit: false);
 
-        if (count($file_array) > 0) {
+        if (\count($file_array) > 0) {
             foreach ($file_array as $file) {
-                if (!file_exists($file)) {
+                if (! file_exists($file)) {
                     continue;
                 }
 
-                $currentPath  = dirname($file);
+                $currentPath  = \dirname($file);
                 if (str_ends_with($file, 'mp4')) {
-                    $filename = DIRECTORY_SEPARATOR . basename($file, '.mp4');
+                    $filename = \DIRECTORY_SEPARATOR . basename($file, '.mp4');
                 } elseif (str_ends_with($file, 'json')) {
-                    $filename = DIRECTORY_SEPARATOR . basename($file, '.info.json');
+                    $filename = \DIRECTORY_SEPARATOR . basename($file, '.info.json');
                 } else {
                     continue;
                 }
@@ -85,7 +83,7 @@ trait PatternMethods
                 $jsonFile     = $filename . '.info.json';
                 $videoFile    = $filename . '.mp4';
 
-                $newPath      = str_replace(\__PLEX_DOWNLOAD__, __PLEX_DOWNLOADED__, $currentPath);
+                $newPath      = str_replace(\__PLEX_DOWNLOAD__, \__PLEX_DOWNLOADED__, $currentPath);
                 nFileSystem::createDir($newPath);
 
                 $newVideoFile = $newPath . $videoFile;
@@ -96,7 +94,7 @@ trait PatternMethods
 
                 Mediatag::$Console->writeln('Moved Completed file <file>' . $videoFile . ' to downloaded </file>');
 
-                if (!Option::istrue('test')) {
+                if (! Option::istrue('test')) {
                     Filesystem::prunedirs(__PLEX_DOWNLOAD__);
                 }
             }
@@ -107,5 +105,4 @@ trait PatternMethods
     {
         $this->num_of_lines = $value;
     }
-
 }
