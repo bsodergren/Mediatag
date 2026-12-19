@@ -96,9 +96,10 @@ trait MediaFFmpeg
         $buffer = MediatagExec::cleanBuffer($buffer);
         // MediaFile::file_append_file($this->ffmpeg_log, $buffer . PHP_EOL);
 
-        Mediatag::$output->writeln('<comment> ' . $buffer . '</comment>');
-        if ($this->progress !== null) {
-            $this->progress->advance();
+        // Mediatag::$output->writeln('<comment> ' . $buffer . '</comment>');
+        if ($this->progressIndicator !== null) {
+            $this->progressIndicator->advance();
+            // $progressIndicator->advance();
         }
     }
 
@@ -106,7 +107,7 @@ trait MediaFFmpeg
     {
         // $this->ffmpeg = [CONFIG['FFMPEG_CMD']];
 
-        $command = array_merge([$exec], $this->ffmpegArgs, $cmdOptions);
+        $command = array_merge([$exec], $this->ffmpegArgs, ['-y',  '-progress', '-', '-nostats', '-loglevel', 'error'], $cmdOptions);
 
         $process = new Process($command);
         $process->setTimeout(null);
@@ -210,7 +211,7 @@ trait MediaFFmpeg
         switch ($signal) {
             case '6':
                 $cmdOptions = [
-                    '-y', '-loglevel', 'error', '-i',
+                    // '-y', '-loglevel', 'error', '-i',
                     'file:' . $orig_file, '-map', '0', '-dn', '-ignore_unknown',
                     '-c', 'copy', '-f', 'mp4', '-bsf:a', 'aac_adtstoasc',
                     '-movflags', '+faststart',
@@ -223,6 +224,8 @@ trait MediaFFmpeg
                 break;
         }
 
+        $this->progressIndicator->start('Repairing Video ' . basename($this->video_file));
+
         $out = $this->ffmpegExec($cmdOptions, Callback::check([$this, 'Outputdebug']));
 
 
@@ -230,12 +233,13 @@ trait MediaFFmpeg
         FileSystem::createDir($dmg_dir);
         FileSystem::rename($orig_file, $dmg_dir . '/' . $this->video_name);
         if ($out !== false) {
-            Mediatag::$output->writeln('<info>Repairing Video ' . $this->video_file . '</info>');
+            // Mediatag::$output->writeln('<info>Repairing Video ' . $this->video_file . '</info>');
             FileSystem::rename($new_tmp_file, $new_file);
         }
-if (method_exists($this, 'write')) {
-    $this->write();
-}
+        $this->progressIndicator->finish('Finished');
+        if (method_exists($this, 'write')) {
+            $this->write();
+        }
     }
 
     public function ffmegCreateThumb($video_file, $thumbnail, $time = '00:00:30.00', $scale = '320:240')
@@ -333,7 +337,7 @@ if (method_exists($this, 'write')) {
 
         $video            = $ffmpeg->open($files[0]);
         $format           = new X264();
-        $format->setAdditionalParameters(['-y', '-nostats', '-loglevel', 'error','-threads','2']);
+        $format->setAdditionalParameters(['-y', '-nostats', '-loglevel', 'error', '-threads', '2']);
         // $format->setAudioCodec("libmp3lame");
 
         $format->on('progress', function ($video, $format, $percentage) {

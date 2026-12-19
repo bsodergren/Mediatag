@@ -14,6 +14,7 @@ mediatag:
         - title
         - genre_map
         - artist_map
+        - json_data
 plexweb:
     prefix: "plexweb_"
     tables:

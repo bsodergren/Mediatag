@@ -40,6 +40,8 @@ use UTMDbLib\VideoInfo\VideoInfo as LibVinfo;
 use Nette\Utils\FileSystem as NetteFile;
 use Mediatag\Commands\Test\HelperCmd\traits\jsonExporter;
 use Mediatag\Commands\Test\HelperCmd\traits\BackupVideos;
+use Mediatag\Commands\Test\HelperCmd\traits\phDbImport;
+
 use Amp\Pipeline\Pipeline;
 use Amp\Process\Process;
 use Amp\ByteStream;
@@ -63,6 +65,8 @@ class TestCommands
     use MediaFFmpeg;
     use ScriptWriterHelper;
     use Helper;
+    use phDbImport;
+
 
     private $CorruptedFiles =   __DATA_LISTS__ . '/corrupted_files.txt';
 

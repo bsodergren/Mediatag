@@ -27,6 +27,10 @@ define('Db_MEDIATAG_PREFIX', 'mediatag_');
  */
 define('Db_PLEXWEB_PREFIX', 'plexweb_');
 
+
+
+define('__MYSQL_JSON_DATA__', Db_MEDIATAG_PREFIX . 'json_data');
+
 /*
  * @global string __MYSQL_VIDEO_FILE
  */

@@ -12,15 +12,12 @@ use Mediatag\Core\Mediatag;
 
 trait CompactHelper
 {
-    use Helper;
     use CompactPlaylist;
-
+    use Helper;
 
     public function compactMethod()
     {
         $this->docompactPlaylist(true);
         exit;
     }
-
-
 }

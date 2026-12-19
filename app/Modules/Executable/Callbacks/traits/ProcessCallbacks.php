@@ -20,7 +20,7 @@ trait ProcessCallbacks
 {
     use CallbackCommon;
 
-    public $currentProgress = null;
+    public $currentProgress;
 
     public function ReadMetaOutput($type, $buffer)
     {
@@ -28,12 +28,13 @@ trait ProcessCallbacks
         //  $buffer = MediatagExec::cleanBuffer($buffer);
         if ($type === Process::ERR) {
             $this->errors .= $buffer;
-            if(trim($buffer) == 'too many atoms'){
-                                    $this->repairVideo();
+            if (trim($buffer) == 'too many atoms') {
+                //  utmdd($buffer);
+                $this->repairVideo();
 
                 // utmdd('atttoms');
             } else {
-            utmdd($buffer);
+                utmdd($buffer);
             }
         } else {
             $this->getMetaValueFromBuffer($buffer);
@@ -44,15 +45,21 @@ trait ProcessCallbacks
     public function WriteMetaOutput($type, $buffer)
     {
         $buffer = MediatagExec::cleanBuffer($buffer);
-        MediaFile::file_append_file(__LOGFILE_DIR__ . '/metadata_' . $this->video_key . '.log','type:'.$type." ". $buffer . PHP_EOL);
+        MediaFile::file_append_file(__LOGFILE_DIR__ . '/metadata_' . $this->video_key . '.log', 'type:' . $type . ' ' . $buffer . \PHP_EOL);
 
         if ($type === Process::ERR) {
             $this->errors .= $buffer;
+            utmdd($buffer);
             // UTMlog::logError('Writing Metadata', $buffer);
             // UTMlog::logError('Writing Metadata', $this->video_file);
         } else {
             if (str_contains($buffer, 'error')) {
                 $this->errors .= $buffer;
+                if (str_contains($buffer, 'insufficient space')) {
+                    // utmdd($buffer, $this->video_key);
+                    $this->repairVideo();
+                }
+
                 // UTMlog::logError('Writing Metadata', $buffer);
                 // UTMlog::logError('Writing Metadata', $this->video_file);
             } elseif (str_contains($buffer, 'warning')) {
@@ -68,8 +75,8 @@ trait ProcessCallbacks
                     foreach ($progressArray as $k => $v) {
                         $output = trim($v);
                         preg_match('/([0-9]+%)/', $output, $perc);
-                        if (isset($perc[1]) &&
-                        $this->currentProgress !== $perc[1]) {
+                        if (isset($perc[1])
+                        && $this->currentProgress !== $perc[1]) {
                             // MediaFile::file_append_file(__LOGFILE_DIR__ . '/buffer/' . $this->video_key . '.log', $output . PHP_EOL);
 
                             $this->Display->processOutput->overwrite($output);

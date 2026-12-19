@@ -17,7 +17,7 @@ use UTM\Utilities\Option;
 
 trait ImportHelper
 {
-    private $dbBackupPath       = __DB_BACKUP_ROOT__ . DIRECTORY_SEPARATOR;
+    private $dbBackupPath       = __DB_BACKUP_ROOT__ . \DIRECTORY_SEPARATOR;
 
     private $video_file_csv     = 'file.csv';
 
@@ -27,54 +27,120 @@ trait ImportHelper
 
     private $video_custon_csv   = 'custom.csv';
 
+    private $TableCols = [['video_key' => 'id'], 'uploader', 'studio', 'network', 'title', 'tags',
+        'categories', 'cast', 'actionTags', 'extractor', 'video_file', 'duration'];
+
     public function importMethod()
     {
-        $jsonCacheDir = ExportHelper::$EXPORT_DIR . MediaFile::videoPath(__CURRENT_DIRECTORY__);
-        $file_array   = (new MediaFinder())->search($jsonCacheDir, '/\.json$/i');
+        // Mediatag::$output->writeln(Option::isTrue('pornhub'));
+
+        $cacheDir = __STUDIO_JSON_CACHE_DIR__;
+        if (Option::isTrue('pornhub')) {
+            $cacheDir = __JSON_CACHE_DIR__;
+        }
+        //  Mediatag::$output->writeln($cacheDir);
+
+        // utmdd($cacheDir);
+        // $jsonCacheDir = ExportHelper::$EXPORT_DIR . MediaFile::videoPath(__CURRENT_DIRECTORY__);
+        // $file_array   = (new MediaFinder())->search(__STUDIO_JSON_CACHE_DIR__, '/\.json$/i');
+        $file_array   = (new MediaFinder())->search($cacheDir, '/\.json$/i');
+
+        // utmdd($file_array);
+
         $this->getJsonInfo($file_array);
-        utmdd($file_array);
     }
 
     public function getJsonInfo($fileArray)
     {
-        foreach ($fileArray as $file) {
+        foreach ($fileArray as $idx => $file) {
+
+
             $video_key           = basename($file, '.info.json');
             $fileContent         = MediaFilesystem::readLines($file);
             $jsonArray           = json_decode($fileContent[0], 1);
-            $jsonArray['studio'] = trim(str_replace($jsonArray['network'], '', $jsonArray['studio']), '/');
+            $sql = "SELECT filename FROM `mediatag_video_file` WHERE `video_key` LIKE '" . $video_key . "' ORDER BY `filename` DESC;";
+            $res = StorageDB::$DB->queryOne($sql);
 
-            $videoinfo           = StorageDB::$DB->videoExists($video_key, table: __MYSQL_VIDEO_METADATA__);
-            $updateData          = 'updateData';
-            if (is_null($videoinfo)) {
-                $exists     = StorageDB::$DB->videoExists($video_key, table: __MYSQL_VIDEO_FILE__);
-                $updateData = 'importData';
+            if ($res !== null) {
+                $jsonArray['video_file'] =  $res['filename'];
             }
-            if (! is_null($exists)) {
-                $updateData = 'importData';
-            } else {
-                Mediatag::$output->write('update => ');
-                Mediatag::$output->writeln(StorageDB::$DB->getLastQuery());
+
+            $data = [];
+            foreach ($this->TableCols as $ki => $colName) {
+                $value = '';
+
+                if (\is_array($colName)) {
+                    $jsonKey = $colName[array_key_first($colName)];
+                    $field =  array_key_first($colName);
+                } else {
+                    $jsonKey = $colName;
+                    $field =  $colName;
+                }
+
+
+
+                if (\array_key_exists($jsonKey, $jsonArray)) {
+                    $value = $jsonArray[$jsonKey];
+                    if (\is_array($value)) {
+                        $tmp = $value;
+                        unset($value);
+                        $value =  json_encode($tmp, \JSON_UNESCAPED_SLASHES);
+                        unset($tmp);
+                    }
+
+                    $data[$field] = mb_convert_encoding($value, 'UTF-8', 'HTML-ENTITIES');
+
+                }
             }
-            $this->$updateData($jsonArray, $video_key);
+            if (! \array_key_exists('video_key', $data)) {
+                $data['video_key'] = $video_key;
+            }
+
+            $videoinfo           = StorageDB::$DB->videoExists($video_key, table: __MYSQL_JSON_DATA__, useLibrary: false);
+            //
+            // utmdd($videoinfo);
+            // $updateData          = 'updateData';
+            if ($videoinfo === null) {
+                $data['create_time'] = StorageDB::$DB->mysqllib->now();
+                Mediatag::$output->writeln('Added => ' . $video_key);
+                $this->importData($data, $video_key);
+
+                // } else {
+                // Mediatag::$output->writeln('nope => ' . $video_key);
+
+            }
+
+            // }
+            // if ($exists !== null) {
+            //     $updateData = 'importData';
+            // } else {
+            //
+
+            //     // Mediatag::$output->writeln(StorageDB::$DB->getLastQuery());
+            // }
+
+
+
         }
     }
 
     public function updateData($data, $key)
     {
-        StorageDB::$DB->update($data, ['video_key' => $key], __MYSQL_VIDEO_METADATA__);
+        Mediatag::$output->writeln('No !! =>');
+        // StorageDB::$DB->update($data, ['video_key' => $key], __MYSQL_JSON_DATA__);
     }
 
     public function importData($data, $key)
     {
-        $data['video_key'] = $key;
-        $data['Library']   = __LIBRARY__;
+        // $data['video_key'] = $key;
+        // $data['Library']   = __LIBRARY__;
         $insertData        = [];
         Mediatag::$output->writeln('import =>');
         foreach ($data as $field => $value) {
-            $insertData[] = [$field => $value];
+            $insertData[$field] = $value;
         }
 
-        StorageDB::$DB->insert($data, __MYSQL_VIDEO_METADATA__);
-        Mediatag::$output->writeln('import => ' . StorageDB::$DB->getLastQuery());
+        StorageDB::$DB->insert($insertData, __MYSQL_JSON_DATA__, 'video_key');
+        // Mediatag::$output->writeln('import => ' . StorageDB::$DB->mysqllib->getLastQuery());
     }
 }

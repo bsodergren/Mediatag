@@ -229,11 +229,13 @@ class Storage
         return $this->mysqllib->rawQueryOne($sql);
     }
 
-    public function videoExists($video_key, $where = null, $table = __MYSQL_VIDEO_FILE__)
+    public function videoExists($video_key, $where = null, $table = __MYSQL_VIDEO_FILE__, $useLibrary = true)
     {
         // utminfo(func_get_args());
         $this->mysqllib->where('video_key', $video_key);
-        $this->mysqllib->where('library', __LIBRARY__);
+if ($useLibrary === true) {
+    $this->mysqllib->where('library', __LIBRARY__);
+}
         if ($where !== null) {
             $this->mysqllib->where($where, null, 'IS');
         }
@@ -340,7 +342,7 @@ class Storage
         // // UTMlog::Logger('INSERT SQL', $this->mysqllib->getLastQuery());
     }
 
-    public function insert($data, $table = __MYSQL_VIDEO_FILE__)
+    public function insert($data, $table = __MYSQL_VIDEO_FILE__, $dupColidx = 'id')
     {
         // utminfo(func_get_args());
 
@@ -354,6 +356,7 @@ class Storage
 
         // try {
         $fieldArray = $data;
+        // utmdd($data);
         if (array_key_exists('fullpath', $fieldArray)) {
             $has = $this->mysqllib->where('video_key', $fieldArray['video_key'])->getOne($table);
 
@@ -372,13 +375,16 @@ class Storage
             }
         }
 
+        unset($fieldArray[$dupColidx]);
         $dupCols    = array_keys($fieldArray);
-        // utmdd($dupCols);
+        //
         //     unset();
         // }
 
-        $this->mysqllib->onDuplicate($dupCols, 'id');
+        $this->mysqllib->onDuplicate($dupCols, $dupColidx);
+// utmdd([$table, $data]);
         $id         = $this->mysqllib->insert($table, $data);
+
 
         // } catch (\Exception $e) {
 

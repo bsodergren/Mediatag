@@ -13,6 +13,7 @@ use Mediatag\Traits\ExecArgs;
 use Mediatag\Traits\MediaFFmpeg;
 use Mediatag\Traits\preview;
 use Mediatag\Traits\Test;
+use Symfony\Component\Console\Helper\ProgressIndicator;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Process;
 use UTM\Utilities\Debug\Debug;
@@ -42,6 +43,7 @@ class MediatagExec
 
     public $metatags      = [];
 
+public $progressIndicator;
     public $stdout;
 
     public $errors;
@@ -108,6 +110,9 @@ class MediatagExec
         }
         $this->input  = $input;
         $this->output = $output;
+
+        $this->progressIndicator = new ProgressIndicator($output);
+
     }
 
     public static function cleanBuffer($buffer)

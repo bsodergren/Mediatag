@@ -38,9 +38,10 @@ trait CompactPlaylist
         }
         $ph_id = Strings::after($line, '=');
 
-
+        utmdump($ph_id);
         if ($ph_id === null) {
             $ph_id = Strings::after($line, 'watch/');
+
             if ($ph_id !== null) {
                 $ph_id = Strings::before($ph_id, '/');
             }
@@ -93,8 +94,8 @@ trait CompactPlaylist
 
             $idCnt     = \count($this->ids);
 
-            // utmdd(["Running Compact on " . $this->playlist, "playlist has " . $before . " videos",
-            //     "kid List has " . $idCnt . " videos"]);
+            // utmdump(['Running Compact on ' . $this->playlist, 'playlist has ' . $before . ' videos',
+            //     'kid List has ' . $idCnt . ' videos']);
 
             if ($before > 0) {
                 foreach ($f as $line) {
@@ -119,10 +120,11 @@ trait CompactPlaylist
                 }
 
 
-                $text = '<comment>Playlist had <info>' . $before . '</> videos.  '.PHP_EOL;
-                $text .= '<info>'.$trimmedLines .'</> '.$Video_Removed.' removed and <info>'.$after.'</> '.$Videos_left.' remain</>'.PHP_EOL;;
+                $text = '<comment>Playlist had <info>' . $before . '</> videos.  ' . \PHP_EOL;
+                $text .= '<info>' . $trimmedLines . '</> ' . $Video_Removed . ' removed and <info>' . $after . '</> ' . $Videos_left . ' remain</>' . \PHP_EOL;
 
                 Mediatag::$output->writeln($text);
+                // utmdump(['file' => $this->playlist, 'data' => $array]);
                 Filesystem::writePlaylist($this->playlist, $array);
 
                 if ($after == 0) {
