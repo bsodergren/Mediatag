@@ -29,6 +29,8 @@ define('Db_PLEXWEB_PREFIX', 'plexweb_');
 
 
 
+define('__MYSQL_JOB_QUEUE__', Db_MEDIATAG_PREFIX . 'job_queue');
+
 define('__MYSQL_JSON_DATA__', Db_MEDIATAG_PREFIX . 'json_data');
 
 /*

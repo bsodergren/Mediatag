@@ -1,0 +1,75 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Command like Metatag writer for video files.
+ */
+
+use Symfony\Component\Finder\Finder;
+use Nette\Utils\Arrays;
+
+/**
+ * Command like Metatag writer for video files.
+ */
+define('__ROOT_DIRECTORY__', dirname(realpath($_SERVER['SCRIPT_FILENAME']), 2));
+define('__CONFIG_LIB__', __ROOT_DIRECTORY__ . '/config');
+define('__PROJECT_ROOT__', __ROOT_DIRECTORY__);
+define('__COMPOSER_LIB__', __ROOT_DIRECTORY__ . '/vendor');
+require_once __CONFIG_LIB__ . '/path_constants.php';
+
+set_include_path(get_include_path() . \PATH_SEPARATOR . __COMPOSER_LIB__);
+
+require_once __COMPOSER_LIB__ . '/autoload.php';
+if (! defined('__CURRENT_DIRECTORY__')) {
+    define('__CURRENT_DIRECTORY__', getcwd());
+}
+
+utmdump(getCmdClasspath());
+$finder = new Finder();
+$finder->files()->in(__DATA_TEMPLATES__ . \DIRECTORY_SEPARATOR . 'Command');
+foreach ($finder as $file) {
+    process_template(basename($file->getRealPath(), '.txt'), $file->getRealPath());
+
+}
+
+// $CommandDir = __DATA_TEMPLATES__;
+
+
+// utmdump($CommandDir);
+
+function getCmdClasspath(){
+    $cmd =  getCmdDir();
+    $root = getRootClasspath();
+    return $root.'\\Commands\\'.$cmd;
+
+}
+function getRootClasspath()
+{
+    $dirs = explode('/', dirname(__CURRENT_DIRECTORY__,2));
+    $ddir = Arrays::last($dirs);
+    if ($ddir != 'Commands') {
+        return 'Mediatag\\Commands\\'.$ddir;
+    }
+}
+
+
+function getCmdDir()
+{
+    $dirs = explode('/', __CURRENT_DIRECTORY__);
+    $ddir = Arrays::last($dirs);
+    if ($ddir != 'Commands') {
+        return $ddir;
+    }
+    utmdd('Wrong Directory');
+
+}
+
+function process_template($type, $file)
+{
+   $cmdDir = getCmdDir();
+    // utmdump($type, $file,$cmdDir);
+}
+
+
+function parseProcess(){
+
+}

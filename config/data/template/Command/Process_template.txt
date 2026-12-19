@@ -3,46 +3,18 @@
 %%CMD_NAMESPACE%%;
 
 use Mediatag\Core\Mediatag;
+use Mediatag\Commands\%%ROOT_CMD%%\Process;
 
 use Mediatag\Utilities\Option;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-
-class Process extends Mediatag
+class %%PROCESS%% extends Process
 {
+    use %%HELPER%%;
 
 
-// public $commandList         = [
-//     'empty'         => [
-//         'exec'      => null,
-//         'clearMeta' => true,
-//     ],
-//     'only'          => [
-//         'exec'         => null,
-//         'getChanges'   => true,
-//         'writeChanges' => true,
-//     ],
-//     'move'          => [
-//         'exec'        => null,
-//         'moveStudios' => null,
-//     ],
-//     'numberofFiles' => [
-//         'exec'             => null,
-//         'getNumberofFiles' => null,
-//     ],
-//     'list'          => [
-//         'exec'        => null,
-//         'getChanges'  => null,
-//         'saveChanges' => 'isset',
-//     ],
-// ];
 
-// public $defaultCommands     = [
-//     'exec'         => null,
-//     'getChanges'   => null,
-//     'writeChanges' => null,
-// ];
     public function __construct(InputInterface $input = null, OutputInterface $output = null, $args = null)
     {
         parent::boot($input, $output);
@@ -61,3 +33,4 @@ class Process extends Mediatag
 
 
 }
+
