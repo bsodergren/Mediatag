@@ -364,6 +364,17 @@ trait MetaTags
     public static function mergetags($tag_array, $tag_array2, $obj = null, $priority = null)
     {
         // utminfo(func_get_args());
+        // if (\count($tag_array) == 0 && \count($tag_array2) == 0) {
+        //     return [];
+        // }
+        // if (\count($tag_array) > 0 && \count($tag_array2) == 0) {
+
+        //     return $tag_array;
+        // }
+        // if (\count($tag_array) == 0 && \count($tag_array2) > 0) {
+
+        //     return $tag_array2;
+        // }
 
         if (\is_object($obj)) {
             self::$Videokey = $obj;

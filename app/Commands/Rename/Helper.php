@@ -55,12 +55,12 @@ trait Helper
 
         foreach ($file_array as $key => $file) {
             $oldName    = $file;
-
+            $newName = $file;
             $fs         = new File($file);
             $videoData  = $fs->get();
             $fileObj    = new fileReader($videoData);
             $filename   = $fileObj->getFilename($file);
-            // utmdd($file);
+
 
             if ($filename !== null) {
                 $file    = $filename;
@@ -73,9 +73,10 @@ trait Helper
                     $newName = $output_array[1] . '-' . $video_key . '.' . $output_array[3];
                 }
             }
+
             $newName    = $this->cleanFilename($newName);
             $backupName = str_replace('XXX', 'XXX/backup', $oldName);
-
+            // utmdd($newName);
             // utmdump([__METHOD__,  basename($oldName),  basename($newName), basename($file)]);
             if (! str_starts_with($oldName, __PLEX_HOME__)) {
                 continue;
@@ -254,9 +255,9 @@ trait Helper
 
                 if (! Option::isTrue('test')) {
                     $color = 'fg=red';
-                    utmdd([__METHOD__, $oldName, $newName]);
+                    // utmdd([__METHOD__, $oldName, $newName]);
 
-                    // Filesystem::renameFile($oldName, $newName);
+                    Filesystem::renameFile($oldName, $newName);
                     // } else {
                     // Mediatag::$output->writeln('<info> test </info>');
                 }

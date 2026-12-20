@@ -389,7 +389,7 @@ class MediaFile
         $success      = preg_match('/(-p?h?[a-z0-9]{4,})/i', $filename, $matches);
 
         if ($success == 1) {
-            if ($library == 'Studios') {
+            if ($library != 'Pornhub') {
                 return false;
             }
 

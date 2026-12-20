@@ -55,7 +55,7 @@ trait MediaExecute
         if (Option::isTrue('only') == true) {
             $this->meta_tag_arrary = [];
             foreach (Option::getValue('only') as $tag) {
-                $this->meta_tag_arrary[] = $tag;
+                $this->meta_tag_arrary[] = \strtolower($tag);
             }
         }
 

@@ -319,6 +319,7 @@ class Strings extends \Nette\Utils\Strings
         $str                = [];
         $file_special_chars = [];
         $special_chars      = [
+            '@',
             '?',
             '[',
             '´',
