@@ -234,7 +234,7 @@ class Reader extends TagReader
                     $tag,
                     ['extractor'],
                     [
-                        'exclude' => ['Pornhub'],
+                        'exclude' => ['Pornhub', 'Mypornhub'],
                         'rename'  => ['NubilesPorn' => 'Nubiles'],
                     ],
                 );

@@ -83,18 +83,22 @@ class Process extends Mediatag
 
     public function execCmdOption()
     {
-                Mediatag::debug(__METHOD__ .' ' . $this->method );
-
+        Mediatag::debug(__METHOD__ . ' ' . $this->method);
         if ($this->method !== null) {
-            $fileList = $this->VideoList['file'];
-            if ($fileList !== null) {
-                foreach ($fileList as $key => $file) {
-                    $this->videoFiles[] = $file['video_file'];
+            if (\array_key_exists('file', $this->VideoList) === true) {
+
+
+                $fileList = $this->VideoList['file'];
+
+                if ($fileList !== null) {
+                    foreach ($fileList as $key => $file) {
+                        $this->videoFiles[] = $file['video_file'];
+                    }
                 }
             }
             $cmd      = $this->method;
 
-               Mediatag::debug( method_exists(self::$TestObj,$cmd));
+            Mediatag::debug(method_exists(self::$TestObj, $cmd));
             self::$TestObj->$cmd();
         }
     }

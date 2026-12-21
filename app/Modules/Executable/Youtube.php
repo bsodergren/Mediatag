@@ -56,6 +56,8 @@ class Youtube extends MediatagExec
         'https://www.pornhub.com',
         '--impersonate',
         'Edge-101',
+        '--use-extractors',
+         'MyPornhub',
         // '--write-pages',
         // '--list-impersonate-targets'
     ];

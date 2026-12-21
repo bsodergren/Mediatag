@@ -28,7 +28,7 @@ trait ImportHelper
     private $video_custon_csv   = 'custom.csv';
 
     private $TableCols = [['video_key' => 'id'], 'uploader', 'studio', 'network', 'title', 'tags',
-        'categories', 'cast', 'actionTags', 'extractor', 'video_file', 'duration'];
+        'categories', 'cast', 'actiontags', 'extractor', 'video_file', 'duration'];
 
     public function importMethod()
     {
@@ -54,11 +54,14 @@ trait ImportHelper
     {
         foreach ($fileArray as $idx => $file) {
 
-
+utmquery(true,false);
             $video_key           = basename($file, '.info.json');
             $fileContent         = MediaFilesystem::readLines($file);
             $jsonArray           = json_decode($fileContent[0], 1);
+            $jsonArray = array_change_key_case($jsonArray, \CASE_LOWER);
+            // utmdd($jsonArray);
             $sql = "SELECT filename FROM `mediatag_video_file` WHERE `video_key` LIKE '" . $video_key . "' ORDER BY `filename` DESC;";
+
             $res = StorageDB::$DB->queryOne($sql);
 
             if ($res !== null) {
@@ -97,37 +100,41 @@ trait ImportHelper
             }
 
             $videoinfo           = StorageDB::$DB->videoExists($video_key, table: __MYSQL_JSON_DATA__, useLibrary: false);
-            //
-            // utmdd($videoinfo);
-            // $updateData          = 'updateData';
+
             if ($videoinfo === null) {
                 $data['create_time'] = StorageDB::$DB->mysqllib->now();
-                Mediatag::$output->writeln('Added => ' . $video_key);
+
+                // utmquery(false);
                 $this->importData($data, $video_key);
 
-                // } else {
-                // Mediatag::$output->writeln('nope => ' . $video_key);
+            } else {
 
+                // utmquery(false);
+                $this->updateData($data, $videoinfo, $video_key);
             }
 
-            // }
-            // if ($exists !== null) {
-            //     $updateData = 'importData';
-            // } else {
-            //
-
-            //     // Mediatag::$output->writeln(StorageDB::$DB->getLastQuery());
-            // }
-
-
-
+            break;
         }
+
+
     }
 
-    public function updateData($data, $key)
+    public function updateData($updates, $existing, $video_key)
     {
-        Mediatag::$output->writeln('No !! =>');
-        // StorageDB::$DB->update($data, ['video_key' => $key], __MYSQL_JSON_DATA__);
+        foreach ($existing as $key => $value) {
+            if ($value === null) {
+                unset($existing[$key]);
+            }
+        }
+
+        $data = array_diff_assoc($updates, $existing);
+        if (\count($data) == 0) {
+
+            return true;
+        }
+        Mediatag::$output->writeln('update => ' . $video_key);
+
+        StorageDB::$DB->update($data, ['video_key' => $video_key], __MYSQL_JSON_DATA__);
     }
 
     public function importData($data, $key)
@@ -135,12 +142,10 @@ trait ImportHelper
         // $data['video_key'] = $key;
         // $data['Library']   = __LIBRARY__;
         $insertData        = [];
-        Mediatag::$output->writeln('import =>');
+        Mediatag::$output->writeln('import => ' . $key);
         foreach ($data as $field => $value) {
             $insertData[$field] = $value;
         }
-
         StorageDB::$DB->insert($insertData, __MYSQL_JSON_DATA__, 'video_key');
-        // Mediatag::$output->writeln('import => ' . StorageDB::$DB->mysqllib->getLastQuery());
     }
 }

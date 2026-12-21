@@ -43,6 +43,7 @@
     "cmake.touchbar.advanced": {},
     "php-cs-fixer.autoFixByBracket": true,
     "php.completion.autoimport-docblock": "auto-import",
+    "php.completion.parameters": "parameters",
     "php.hover.fullname": true,
     "php.format.rules.alignConsecutiveAssignments": true,
     "php.format.rules.arrayInitializersAlignKeyValuePairs": true,

@@ -51,6 +51,8 @@ trait phDbImport
 
     public $DbResponseError;
 
+    private $dbDir = '/home/bjorn/phDatabase';
+
     public function importCSV()
     {
 
@@ -62,35 +64,44 @@ trait phDbImport
         // $data[] =            ['admin', 'John', 'Doe'];
         //     $data[] =            ['other', 'Another', 'User'];
 
-        // utmdd($data);
+        $max = Option::getValue('max');
+        $fileIndex = 0;
         $rowsInserted = 0;
-        $files = (new Finder())->files()->name('phdb_*.csv')->in('/home/bjorn/phDatabase')->sortByName(true);
+        $files = (new Finder())->files()->name('phdb_*.csv')->in($this->dbDir)->sortByName(true)->depth('< 1');
         foreach ($files as $file) {
             $rounds = 0;
-
-            Mediatag::$Console->writeln('<info> ' . $file->getRealPath() . '</info>');
-
+            Mediatag::$Console->write('<info> Counting lines in ' . basename($file->getRealPath()));
+            $fileCount = Strings::before( shell_exec("wc -l ".$file->getRealPath())," ");
+            Mediatag::$Console->writeln(' - Counted ' . $fileCount .' lines </info>');
+            $csvFile = $file->getRealPath();
+            $csvFinished = $this->dbDir . \DIRECTORY_SEPARATOR . 'imported' . \DIRECTORY_SEPARATOR . basename($file->getRealPath());
             $data = [];
-            $lines = FileSystem::readLines($file->getRealPath());
-            $lines = iterator_to_array($lines, true);
-            $cnt = $this->db->rawQueryOne("select count(*) as cnt from phdatabase where csv_file = '" . basename($file->getRealPath()) . "'");
+            $query = "select count(*) as cnt from phdatabase where csv_file = '" . basename($file->getRealPath()) . "'";
+            $cnt = $this->db->rawQueryOne($query);
             $count = $cnt['cnt'];
-            $fileCount = \count($lines);
-            if ($count == $fileCount) {
-                  Mediatag::$Console->writeln('<info>counts the same</info>');
 
+            if ($count == $fileCount) {
+                Mediatag::$Console->writeln('<info>counts the same</info>');
+                Mediatag::$Console->writeln('<file>' . $csvFile . ' -> ' . $csvFinished . '</>');
+                FileSystem::rename($csvFile, $csvFinished);
                 continue;
             }
-            if ($fileCount > $count) {
-                 $this->db->rawQueryOne("delete from phdatabase where csv_file = '" . basename($file->getRealPath()) . "'");
+
+            if ($fileCount > $count && $count != 0) {
+                Mediatag::$Console->writeln('<error>Removing data for '. basename($file->getRealPath()).'</>');
+                $this->db->rawQueryOne("delete from phdatabase where csv_file = '" . basename($file->getRealPath()) . "'");
                 // $lines = \array_slice($lines, $count);
             }
-              if ($fileCount < $count) {
-                utmdd(['fileCount' =>$fileCount ,'count'=>$count, 'lines'=>count($lines)]);
+            if ($fileCount < $count) {
+                                Mediatag::$Console->writeln('<error>why oh why</>');
+
+                utmdd(['fileCount' => $fileCount, 'count' => $count, 'lines' => \count($lines)]);
                 //  $this->db->rawQueryOne("delete from phdatabase where csv_file = '" . basename($file->getRealPath()) . "'");
                 // $lines = \array_slice($lines, $count);
             }
-                                            //
+
+            $lines = FileSystem::readLines($file->getRealPath());
+            $lines = iterator_to_array($lines, true);
 
             foreach ($lines as $lineNum => $line) {
 
@@ -126,10 +137,16 @@ trait phDbImport
                 $rounds++;
                 $this->MetaBlockSection->overwrite('<info> final ' . $rowsInserted . '</info>');
 
-
             }
-            // utmdd($rowsInserted);
-            // exit;
+            Mediatag::$Console->writeln('<info>' . $csvFile . ' -> ' . $csvFinished . '</info>');
+            FileSystem::rename($csvFile, $csvFinished);
+            $fileIndex++;
+             if ($max !== null) {
+                if ($max == $fileIndex) {
+                    Mediatag::$Console->writeln('<info> Max itterations </info>');
+                    return false;
+                }
+            }
         }
     }
 
