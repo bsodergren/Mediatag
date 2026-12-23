@@ -101,12 +101,12 @@ trait FilterMethods
         return $output;
     }
 
-    public function downloadExists($buffer, $line_id)
+    public function downloadExists($buffer)
     {
         // VideoDownloader::LogBuffer('downloadExists = ' . $this->key . '', $buffer, 'download_error.log');
         // $this->num_of_lines--;
 
-        $outputText =  $line_id . ' <error>' . $this->key . ' Already been  downloaded </error>';
+        $outputText =   ' <error>' . $this->key . ' Already been  downloaded </error>';
 
         //   --$this->num_of_lines;
         // utmdump(["In Method " . __METHOD__ => $outputText ]);

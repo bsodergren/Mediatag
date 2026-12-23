@@ -226,14 +226,14 @@ trait Helper
 
             if (\in_array($video_key, $ids)) {
                 $id_keys  = array_search($video_key, $ids);
-                $newids[] = 'pornhub ' . $video_key;
+                $newids[] = 'mypornhub ' . $video_key;
                 unset($ids[$id_keys]);
                 // $array[] = $video_key;
                 // utmdd("key " . $filename);
             } else {
                 if (! str_starts_with($video_key, 'x')) {
                     if (file_exists($filename)) {
-                        $newids[] = 'pornhub ' . $video_key;
+                        $newids[] = 'mypornhub ' . $video_key;
 
                         continue;
                     }

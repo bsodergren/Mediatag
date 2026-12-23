@@ -212,6 +212,7 @@ class Youtube extends MediatagExec
         $this->LibraryClass->init($this);
         $command = $this->youtubeCmdOptions();
         $command = array_merge($command, $options);
+        utmdd($command);
         $this->exec($command);
     }
 
@@ -260,6 +261,7 @@ class Youtube extends MediatagExec
         if (Option::istrue('test')) {
             $this->testexec($command, $callback);
         }
+        // utmdd($command);
         $this->exec($command, $callback);
 
         $this->trimPlaylist();

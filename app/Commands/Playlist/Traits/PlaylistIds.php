@@ -39,11 +39,11 @@ trait PlaylistIds
             $key    = Strings::after($line, ' ');
             $double = Strings::after($key, ' ');
             if ($double !== null) {
-                $first  = Strings::before($key, 'pornhub ');
+                $first  = Strings::before($key, 'mypornhub ');
                 $second = Strings::after($key, ' ');
                 // utmdump([$line, $key, $double, [$first, $second]]);
-                $ret[]  = 'pornhub ' . $first;
-                $ret[]  = 'pornhub ' . $second;
+                $ret[]  = 'mypornhub ' . $first;
+                $ret[]  = 'mypornhub ' . $second;
 
                 return $ret;
             }
@@ -90,7 +90,7 @@ trait PlaylistIds
         $archive_content = $this->readFromArchive($file);
         if (\is_array($archive_content)) {
             foreach ($archive_content as $lineNum => $line) {
-                $idList[] = Strings::after($line, 'pornhub ');
+                $idList[] = Strings::after($line, 'mypornhub ');
             }
 
             return MediaArray::array_iunique($idList);
@@ -179,11 +179,11 @@ trait PlaylistIds
     //     $key    = Strings::after($line, ' ');
     //     $double = Strings::after($key, ' ');
     //     if (! is_null($double)) {
-    //         $first  = Strings::before($key, 'pornhub ');
+    //         $first  = Strings::before($key, 'mypornhub ');
     //         $second = Strings::after($key, ' ');
     //         //utmdump([$line, $key, $double, [$first, $second]]);
-    //         $ret[] = 'pornhub ' . $first;
-    //         $ret[] = 'pornhub ' . $second;
+    //         $ret[] = 'mypornhub ' . $first;
+    //         $ret[] = 'mypornhub ' . $second;
 
     //         return $ret;
     //     }

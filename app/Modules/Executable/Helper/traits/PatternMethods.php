@@ -62,7 +62,7 @@ trait PatternMethods
 
     public function moveDownloadedVideos($key)
     {
-        // Mediatag::$Console->writeln('searching for key ' . $key);
+        Mediatag::$output->writeln(' moveDownloadedVideos searching for key ' . $key);
         $file_array = Mediatag::$finder->Search(\__PLEX_DOWNLOAD__, '*' . $key . '*', exit: false);
 
         if (\count($file_array) > 0) {
@@ -95,7 +95,8 @@ trait PatternMethods
                 Mediatag::$Console->writeln('Moved Completed file <file>' . $videoFile . ' to downloaded </file>');
 
                 if (! Option::istrue('test')) {
-                    Filesystem::prunedirs(__PLEX_DOWNLOAD__);
+                     Filesystem::prunedirs(__PLEX_DOWNLOAD__."/Pornhub");
+                      Filesystem::prunedirs(__PLEX_DOWNLOADED__."/Pornhub");
                 }
             }
         }

@@ -26,11 +26,9 @@ use const __META_TAGS__;
 
 class MediatagExec
 {
-
     use DynamicProperty;
-    use MediaFFmpeg;
-
     use ExecArgs;
+    use MediaFFmpeg;
     // use MediaCommand;
 
     use preview {
@@ -43,19 +41,19 @@ class MediatagExec
 
     public $metatags      = [];
 
-public $progressIndicator;
+    public $progressIndicator;
+
     public $stdout;
 
     public $errors;
 
-
     public $video_file;
+
     public $video_path;
+
     public $video_name;
 
-
     public $video_key;
-
 
     public $video_library;
 
@@ -73,27 +71,27 @@ public $progressIndicator;
 
     protected $optionArgs = [];
 
-    public $taglist       = __META_TAGS__;
+    public $taglist       = \__META_TAGS__;
 
     public function __construct($videoData = null, $input = null, $output = null)
     {
         // utmdump(Debug::tracePath());
-        if (null !== $videoData) {
+        if ($videoData !== null) {
             // utminfo($videoData);
             $this->videoData = $videoData;
             //        $this->getTags();
             // $this->video_key = File::file($this->video_file, 'videokey');
 
-            if (is_string($videoData)) {
+            if (\is_string($videoData)) {
                 if (file_exists($videoData)) {
                     $videoData = (new File($videoData))->get();
                 }
             }
             foreach ($videoData as $key => $value) {
-                if (is_array($value)) {
+                if (\is_array($value)) {
                     foreach ($value as $key_a => $val_a) {
                         // utmdump(['key' => $key, 'class var' => $this->{$key}, 'value' => $value]);
-                        if (null !== $this->{$key}) {
+                        if ($this->{$key} !== null) {
                             $this->{$key}[$key_a] = $val_a;
                         }
                     }
@@ -102,10 +100,10 @@ public $progressIndicator;
                 }
             }
         }
-        if (null === $input) {
+        if ($input === null) {
             $input = Mediatag::$input;
         }
-        if (null === $output) {
+        if ($output === null) {
             $output = Mediatag::$output;
         }
         $this->input  = $input;
@@ -117,7 +115,7 @@ public $progressIndicator;
 
     public static function cleanBuffer($buffer)
     {
-        if (is_string($buffer)) {
+        if (\is_string($buffer)) {
             $buffer = str_replace(["\n", "\r"], ["\n"], $buffer);
         }
 
@@ -128,7 +126,7 @@ public $progressIndicator;
     {
         // utminfo(func_get_args());
 
-        if (null !== $this->execMode) {
+        if ($this->execMode !== null) {
             $this->previewTrait('Running ' . $this->runCommand, false);
         }
     }

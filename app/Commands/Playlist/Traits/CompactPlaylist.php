@@ -38,7 +38,6 @@ trait CompactPlaylist
         }
         $ph_id = Strings::after($line, '=');
 
-        utmdump($ph_id);
         if ($ph_id === null) {
             $ph_id = Strings::after($line, 'watch/');
 

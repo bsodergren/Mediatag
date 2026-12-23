@@ -31,7 +31,7 @@ class Pornhub extends VideoDownloader
         '--clean-info-json',
     ];
 
-    public $KeyPrefix = 'pornhub';
+    public $KeyPrefix = 'mypornhub';
 
     public function init($object)
     {
@@ -48,7 +48,7 @@ class Pornhub extends VideoDownloader
                 'ConsoleCmd'   => 'writeln',
                 'OutputMethod' => null,
             ],
-            '[PornHub]'           => [
+            '[MyPornHub]'           => [
                 'search'       => 'str_starts_with',
                 'ConsoleCmd'   => 'writeln',
                 'OutputMethod' => 'Pornhub',
@@ -125,7 +125,7 @@ class Pornhub extends VideoDownloader
             ],
             '[debug]'             => [
                 'search'       => [
-                    'pattern' => "/.*archive:\s+pornhub\s+([\w\d]+)/",
+                    'pattern' => "/.*archive:\s+.*mypornhub\s+([\w\d]+)/",
                     'match'   => 1,
                     'command' => 'moveDownloadedVideos',
                 ],
