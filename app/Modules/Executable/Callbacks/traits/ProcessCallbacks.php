@@ -9,6 +9,7 @@ namespace Mediatag\Modules\Executable\Callbacks\traits;
 /*
  * Command like Metatag writer for video files.
  */
+use Mediatag\Core\Mediatag;
 
 use Mediatag\Modules\Executable\MediatagExec;
 use Mediatag\Modules\Filesystem\MediaFile;
@@ -94,4 +95,5 @@ trait ProcessCallbacks
             }
         }
     }
+
 }
