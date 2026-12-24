@@ -76,6 +76,7 @@ EOT;
         if (strpos($configText, $newCommandText) === false) {
             $configText = str_replace('// %%NEW_USE%%', 'use Mediatag\\Commands\\' . $this->cmd . '\\Command as ' . $className . ";\n// %%NEW_USE%%", $configText);
             $configText = str_replace('// %%NEW_COMMAND%%', $newCommandText . '    // %%NEW_COMMAND%%', $configText);
+            utmdd($configText);
             file_put_contents($configFile, $configText);
         }
     }
@@ -102,7 +103,7 @@ EOT;
     private function saveCmdFiles($path)
     {
         $printer    = new PsrPrinter();
-
+utmdd($path);
         $fileString = $printer->printNamespace($this->newCmdNamespace);
         $fileString = "<?php\n\n" . $fileString;
 

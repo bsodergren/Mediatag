@@ -6,72 +6,60 @@
 
 namespace Mediatag\Commands\Queue\Commands\Runjob;
 
+use Mediatag\Commands\Queue\Helper;
 use Mediatag\Core\Mediatag;
 use Mediatag\Modules\Executable\MediatagExec;
+use Mediatag\Modules\Filesystem\MediaFile;
 use Nette\Utils\Callback;
 
 trait RunjobHelper
 {
+    use Helper;
+
     public $OldestJob;
 
     public $QueueItemList;
 
     public function execQueue()
     {
-        $this->getJobgroups()->getJobQueue();
+        $this->getNextJob()->getGroupItems();
         foreach ($this->QueueItemList as $i => $itemRow) {
             $this->runJob($itemRow);
+            $this->setJobExecuted($itemRow);
         }
         Mediatag::$Console->writeln('Hello ' . __METHOD__);
         exit;
     }
 
-    private function getJobgroups()
-    {
-        $query = 'SELECT DISTINCT(`JobGroup`)  FROM mediatag_job_queue  order by id limit 1';
-        $results = $this->dbConn->query($query);
-        if (\count($results) == 0) {
-            return false;
-        }
-        $this->OldestJob = $results[0]['JobGroup'];
-
-        return $this;
-
-
-    }
-
-    private function getJobQueue()
-    {
-
-        $query = 'SELECT * FROM mediatag_job_queue  where `JobGroup` = "' . $this->OldestJob . '" and executed = 0 ORDER by id';
-        $results = $this->dbConn->query($query);
-        if (\count($results) == 0) {
-            return false;
-        }
-        $this->QueueItemList = $results;
-
-        return $this;
-    }
-
     private function runJob($queueItem)
     {
-        $command = [__ROOT_DIRECTORY__ . \DIRECTORY_SEPARATOR . 'bin' . \DIRECTORY_SEPARATOR . $queueItem['command']];
-
-        $path = ['--path', $queueItem['path']];
-        $options = unserialize($queueItem['options']);
-        if ($queueItem['argument'] !== null) {
-            $command = array_merge($command, [$queueItem['argument']]);
-        }
-        if (\is_array($options)) {
-            $command = array_merge($command, $options);
-        }
-        $CommandArray =  array_merge($command, $path);
-
+        $CommandArray = $this->getCommandArray($queueItem);
+        // utmdd($CommandArray);
         $MediaExec = new MediatagExec();
-$callback = Callback::check([$MediaExec, 'Output']);
+        $callback = Callback::check([$this, 'callback_queue']);
+        $this->JobQueueInfoSecion->writeln('<file>' . basename($this->message['videofile']) . '</>');
+        $len = $this->message['end'] - $this->message['start'];
+        $this->JobQueueInfoSecion->writeln('<file>' . $len . '</>');
+        $this->CallbackSection->writeln('');
+        $MediaExec->exec($CommandArray, $callback);
 
-        $MediaExec->exec($CommandArray,$callback );
-        // $query = 'update  mediatag_job_queue set executed = 1  where id  = ' . $queueItem['id'];
-        // $this->dbConn->query($query);
+    }
+
+    public function callback_queue($type, $buffer)
+    {
+        // utmdump($buffer);
+        // $buffer = MediatagExec::cleanBuffer($buffer);
+        $buffer = trim($buffer);
+        MediaFile::file_append_file(__LOGFILE_DIR__ . '/log_' . __SCRIPT_NAME__ . '_job_queue.log', $buffer . \PHP_EOL);
+
+        if (str_contains($buffer, 'Creating Clip')) {
+            $this->CallbackSection->overwrite(['<update>' . $buffer . '</>'], [$type]);
+        } else {
+            // $this->JobQueueInfoSecion->writeln('<file>'.$buffer.'</file>');
+        }
+
+
+
+        // echo $buffer;
     }
 }

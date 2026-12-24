@@ -33,7 +33,7 @@ class Process extends Mediatag
 
     public $dbConn;
 
-    protected $useFuncs     = ['addMeta'];
+    protected $useFuncs     = [];//['addMeta'];
 
     public $db_array        = [];
 

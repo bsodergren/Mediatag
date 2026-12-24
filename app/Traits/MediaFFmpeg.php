@@ -295,7 +295,7 @@ trait MediaFFmpeg
 
         $max = self::mapToRange($this->frames, 0, $this->frames, 0, 100);
         $this->progress = new MediaBar($max, 'one', 80);
-        MediaBar::addFormat('%current:4s%/%max:4s% -- [%bar%] -- %percent:3s%%');
+        MediaBar::addFormat('Creating Clip > %current:3s%/%max:3s% -- [%bar%] -- %percent:3s%%');
         $this->progress->setMsgFormat()->setMessage('All Files', 'message')->newbar();
         $this->progress->start();
 

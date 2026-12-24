@@ -42,7 +42,7 @@ trait CommandHelper
                 lcfirst($this->cmd) => ['exec' . $this->cmd => null],
             ]);
         $this->newCmdNamespace->add($this->newCmdClass);
-
+utmdd($this->CommandFile);
         $this->saveCmdFiles($this->CommandFile);
     }
 

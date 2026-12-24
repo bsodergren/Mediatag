@@ -57,6 +57,8 @@ trait Helper
     public function createCommand()
     {
         $this->excludeFiles = Option::getValue('exclude', true, []);
+
+        utmdd('VCasdfvsd');
         if (! \is_array($this->excludeFiles)) {
             $tmp[]              = $this->excludeFiles;
             unset($this->excludeFiles);

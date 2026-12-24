@@ -291,9 +291,9 @@ trait ClassMethods
             $useLibrary = true;
         }
 
-        $skipSearch = true;
+        $skipSearch = false;
         if ($this->search == true) {
-            $skipSearch = false;
+            $skipSearch = true;
         }
 
         $this->GeneratedClass->addConstant('USE_LIBRARY', $useLibrary);
@@ -352,7 +352,6 @@ EOT;
             }
         }
 
-        // utmdd($filename, $path);
 
         if ($overwrite === true) {
             FileSystem::write($path, $fileString);

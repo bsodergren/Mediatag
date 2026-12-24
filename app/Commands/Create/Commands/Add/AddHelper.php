@@ -26,32 +26,29 @@ trait AddHelper
     use ClassMethods;
     use DynamicProperty;
 
-
     private function createClassFile()
     {
         $fileType = ucfirst($this->type);
         $methods = $this->functions[$fileType];
 
-            utmdump(['createClassFile'=>$methods]);
+        utmdump(['createClassFile' => $methods]);
 
 
         // $this->parseOptions($fileType);
-            foreach ($methods as $method) {
-                            utmdump([$fileType,$method]);
+        foreach ($methods as $method) {
+            utmdump([$fileType, $method]);
 
-                $this->$method();
-            }
+            $this->$method();
+        }
     }
 
     public function addCommandClass()
     {
-                $this->parseOptions();
-
+        $this->parseOptions();
         $method = 'add' . $this->type;
-        utmdump(['addCommandClass' => $method]);
-         $this->createClassFile();
+        $this->createClassFile();
 
-         if (method_exists($this, $method)) {
+        if (method_exists($this, $method)) {
             $this->$method();
         } else {
             Mediatag::$output->writeln('Method not found: ' . $method);
@@ -60,7 +57,6 @@ trait AddHelper
 
         // utmdd(get_class_vars(get_class($this)), Option::getOptions());
     }
-
 
     public function addCommand()
     {

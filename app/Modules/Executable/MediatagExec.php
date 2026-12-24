@@ -71,7 +71,7 @@ class MediatagExec
 
     protected $optionArgs = [];
 
-    public $taglist       = \__META_TAGS__;
+    public $taglist       = [];
 
     public function __construct($videoData = null, $input = null, $output = null)
     {
@@ -108,6 +108,9 @@ class MediatagExec
         }
         $this->input  = $input;
         $this->output = $output;
+        if (defined('__META_TAGS__')){
+            $this->taglist = __META_TAGS__;
+        }
 
         $this->progressIndicator = new ProgressIndicator($output);
 

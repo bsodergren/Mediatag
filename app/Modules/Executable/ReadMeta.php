@@ -36,6 +36,12 @@ class ReadMeta extends MediatagExec
         // }
 
         // if ($array === false) {
+        if( is_dir($this->video_file)){
+            Mediatag::$output->writeln('<error> video_file is a directory</>');
+            utmdump(' video_file is a directory' . $this->video_file);
+            return false;
+        }
+
         $command  = [
             Mediatag::App(),
             $this->video_file,
