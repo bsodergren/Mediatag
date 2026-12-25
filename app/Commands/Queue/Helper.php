@@ -30,9 +30,11 @@ trait Helper
 {
     public $QueueItemList;
 
-    public $QueueItem;
+    public $QueueItem= [];
+    public $currentJob;
 
-    public $OldestJob;
+
+    public $JobListing= [];
 
     public $message;
 
@@ -40,6 +42,7 @@ trait Helper
     {
         $query = 'delete FROM mediatag_job_queue WHERE executed not like 0';
         $this->dbConn->query($query);
+          $this->JobQueueInfoSecion->writeln('<file> flushed all jobs </>');
     }
 
     private function setJobExecuted($item)
@@ -50,12 +53,14 @@ trait Helper
 
     private function getNextJob()
     {
-        $query = 'SELECT DISTINCT(`JobGroup`)  FROM mediatag_job_queue WHERE  executed = 0 order by id limit 1';
+        $maxResults = Option::getValue('max', true,1);
+        $query = 'SELECT DISTINCT(`JobGroup`)  FROM mediatag_job_queue WHERE  executed = 0 order by id limit '. $maxResults;
         $results = $this->dbConn->query($query);
         if (\count($results) == 0) {
             return false;
         }
-        $this->OldestJob = $results[0]['JobGroup'];
+
+        $this->JobListing = $results;
 
         return $this;
     }
@@ -63,7 +68,7 @@ trait Helper
     private function getGroupItems()
     {
 
-        $query = 'SELECT * FROM mediatag_job_queue  where `JobGroup` = "' . $this->OldestJob . '" and executed = 0 ORDER by id';
+        $query = 'SELECT * FROM mediatag_job_queue  where `JobGroup` = "' . $this->currentJob . '" and executed = 0 ORDER by id';
         $results = $this->dbConn->query($query);
         if (\count($results) == 0) {
             return false;

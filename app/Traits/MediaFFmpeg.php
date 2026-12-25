@@ -72,12 +72,28 @@ trait MediaFFmpeg
             // Mediatag::$output->writeln($buffer);
             // preg_match('/frame=([0-9.]+)/', $buffer, $output_array);
             // utmdump($output_array);
-            if (preg_match('/frame=([0-9.]+)/', $buffer, $output_array)) {
-                $frame              = $output_array[1];
-                $adv                = $frame - $this->currentFrame;
 
-                $this->currentFrame = $frame;
-                $this->progress->advance(self::mapToRange($adv, 0, $this->frames, 0, 100));
+            if (preg_match('/frame=([0-9.]+)/', $buffer, $output_array)) {
+                $frame              = (int) $output_array[1];
+                // $adv                = $frame -  $this->currentFrame;
+
+                // $this->currentFrame = $frame;
+                // utmdump([
+                //   "Frames"=>  $this->frames,
+                //    "adv"=> $adv,
+                //     "current" => $this->currentFrame,
+                //     "map" => self::mapToRange($this->currentFrame, 0, $this->frames, 0, 100)
+                //     ]);
+
+                $currentFrame = self::mapToRange($frame, 0, $this->frames, 0, 100);
+                if ($currentFrame > $this->currentFrame) {
+                    $this->currentFrame = $currentFrame;
+                    $this->progress->advance();
+                }
+                // utmdump($this->currentFrame);
+
+
+                // $this->progress->advance(self::mapToRange($this->currentFrame, 0, $this->frames, 0, 100));
             }
         }
     }
@@ -143,7 +159,7 @@ trait MediaFFmpeg
         // }
 
         $this->commandLine = $process->getCommandLine();
-        // utmdd($this->commandLine);
+        // utmdump($this->commandLine);
         $process->Run($callback);
 
         // $process->start();
@@ -155,6 +171,10 @@ trait MediaFFmpeg
             return false;
             //     throw new ProcessFailedException($process);
             utmdd($process->getCommandLine(), $process->getExitCode(), $process->getErrorOutput());
+        }
+        if ($this->progress !== null) {
+            $this->progress->finish();
+            $this->progress->clear();
         }
 
         return $process;
@@ -277,6 +297,9 @@ trait MediaFFmpeg
                 $seconds = $this->timeCodetoSec($marker['end']);
                 $frames = ((int) $video->get('frame_rate')->getAbsoluteValue() * (int) $seconds);
                 $this->frames = $frames;
+                // utmdd(['Frames' => $frames,
+                // 'framerate' => $video->get('frame_rate'),
+                //  'end marker?' => $this->timeCodetoSec($marker['end'])]);
                 break;
             }
         }
@@ -298,6 +321,8 @@ trait MediaFFmpeg
         MediaBar::addFormat('Creating Clip > %current:3s%/%max:3s% -- [%bar%] -- %percent:3s%%');
         $this->progress->setMsgFormat()->setMessage('All Files', 'message')->newbar();
         $this->progress->start();
+
+        $this->currentFrame = 0;
 
         $callback      = Callback::check([$this, 'FrameCountCallback']);
 

@@ -16,18 +16,25 @@ trait RunjobHelper
 {
     use Helper;
 
-    public $OldestJob;
+    public $currentJob;
 
     public $QueueItemList;
 
     public function execQueue()
     {
-        $this->getNextJob()->getGroupItems();
-        foreach ($this->QueueItemList as $i => $itemRow) {
-            $this->runJob($itemRow);
-            $this->setJobExecuted($itemRow);
+        $jobListing = $this->getNextJob();
+        foreach ($jobListing->JobListing as $i => $JobGroup) {
+            $this->currentJob = $JobGroup['JobGroup'];
+            $this->getGroupItems();
+            foreach ($this->QueueItemList as $j => $itemRow) {
+                $this->runJob($itemRow);
+                $this->setJobExecuted($itemRow);
+            }
+            $this->JobQueueInfoSecion->writeln('<file>Completed Job '. $this->currentJob.' </>');
         }
-        Mediatag::$Console->writeln('Hello ' . __METHOD__);
+
+
+
         exit;
     }
 
@@ -37,9 +44,9 @@ trait RunjobHelper
         // utmdd($CommandArray);
         $MediaExec = new MediatagExec();
         $callback = Callback::check([$this, 'callback_queue']);
-        $this->JobQueueInfoSecion->writeln('<file>' . basename($this->message['videofile']) . '</>');
         $len = $this->message['end'] - $this->message['start'];
-        $this->JobQueueInfoSecion->writeln('<file>' . $len . '</>');
+        $this->JobQueueInfoSecion->writeln('<file>' . basename($this->message['videofile']) . '  </><file>' . $len . ' second clip</>');
+
         $this->CallbackSection->writeln('');
         $MediaExec->exec($CommandArray, $callback);
 
@@ -50,10 +57,12 @@ trait RunjobHelper
         // utmdump($buffer);
         // $buffer = MediatagExec::cleanBuffer($buffer);
         $buffer = trim($buffer);
-        MediaFile::file_append_file(__LOGFILE_DIR__ . '/log_' . __SCRIPT_NAME__ . '_job_queue.log', $buffer . \PHP_EOL);
+        MediaFile::file_append_file(__LOGFILE_DIR__ . '/log_' . __SCRIPT_NAME__ . '_job_queue.log', $type . '=>' . $buffer . \PHP_EOL);
+
 
         if (str_contains($buffer, 'Creating Clip')) {
-            $this->CallbackSection->overwrite(['<update>' . $buffer . '</>'], [$type]);
+            // utmdump($buffer);
+            $this->CallbackSection->overwrite('<update>' . $buffer . '</>');
         } else {
             // $this->JobQueueInfoSecion->writeln('<file>'.$buffer.'</file>');
         }

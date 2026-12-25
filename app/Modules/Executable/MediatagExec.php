@@ -211,7 +211,7 @@ class MediatagExec
         // }
         // utmdd($this->runCommand);
         // utmdd($callback);
-        utmdump($this->runCommand);
+        // utmdump($this->runCommand);
         $process->start();
         try {
             // $process->mustRun($callback);

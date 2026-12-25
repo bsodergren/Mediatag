@@ -47,6 +47,8 @@ class RunjobProcess extends Process
         $this->JobQueueInfoSecion->setMaxHeight(2);
         $this->CallbackSection->setMaxHeight(2);
 
+        $this->flushCompletedJobs();
+
 
     }
 }
